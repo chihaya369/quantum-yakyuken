@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 process.chdir(__dirname);
-const get=f=>fs.readFileSync('docs/'+f,'utf8');
+const get=f=>fs.readFileSync('docs/'+f.split('?')[0],'utf8');
 const assets={};
 for(const d of ['art','voice','music']){
  for(const k of fs.readdirSync('docs/'+d).sort()){
@@ -11,6 +11,8 @@ for(const d of ['art','voice','music']){
  }
 }
 let html=get('index.html');
+const license=fs.readFileSync('LICENSE','utf8').trim();
+html=html.replace('</head>','<!-- Original program code only. Assets and data excluded.\n'+license+'\n-->\n</head>');
 const all=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.equal(all.length,new Set(all).size);
 const data='<script>window.localAssets='+JSON.stringify(assets)+';</script>';
 html=html.replace('href="art/icon.png"','href="'+assets['art/icon.png']+'"')

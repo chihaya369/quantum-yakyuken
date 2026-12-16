@@ -57,13 +57,18 @@ text('hintHelp',perfect?'今のデータでは両方が同じなので、隠し�
 text('blueOrigin',info.source+'　／　'+info.qubits+'量子ビット');
 text('blueStory',(info.hardware?'実機でベルペアを'+pairCount+'組作る回路の測定結果を使います。':'blueqatで事前に、ベルペアを'+pairCount+'組作る回路をシミュレーションしました。')+basisStory+'片側ずつ数字を集めて、相手の手と隠し手に変えます。');
 text('blueStats',info.shots+'回の測定から'+info.count+'組を採用。うち'+info.matches+'組で両方の手が一致しました。保存済みの結果を端末で混ぜるので、プレイ中に計算サービスへの通信や課金はありません。');
+let wasPlaying=false;
 function bgAlert(){
- const waiting=!!(settings.bgm&&settings.volume&&!settings.muted&&A.needsTap());
+ const audible=settings.volume&&!settings.muted;
+ const waiting=!!(audible&&A.needsTap());
+ if(waiting)text('enableMusic',wasPlaying?'♫ 音を再開':'♫ 音を出す');
+ else if(audible&&!document.hidden)wasPlaying=true;
  show('enableMusic',waiting);show('sound',!waiting)
 }
 A.onState(bgAlert);
 function apply(){
  const muted=settings.muted||!settings.volume;
+ show('audioHelp',!muted);
  root.classList.toggle('calm',settings.motion);
  $('sound').innerHTML=icon(muted?'mute':'speak');$('sound').setAttribute('aria-label',muted?'音を出す':'音を消す');$('sound').setAttribute('aria-pressed',String(!muted));
  $('guide').setAttribute('aria-label','遊び方と設定');$('level').value=muted?0:settings.volume;['longSong','motion','wait'].forEach(k=>$(k).checked=settings[k]);
@@ -71,15 +76,19 @@ function apply(){
  A.setVolume(muted?0:settings.volume/100);A.setBgm(settings.bgm/100);save('settings',settings);bgAlert()
 }
 apply();
-const wake=()=>{if(!settings.volume||settings.muted)return;A.wake();A.menu(scene==='game');bgAlert()};
+const wake=(gesture=false)=>{if(!settings.volume||settings.muted)return;A.wake(gesture);A.menu(scene==='game');bgAlert()};
 wake();
 function unlock(ev){
- if(ev.target.closest?.('#sound,#enableMusic'))return;
- if(A.needsTap())wake()
+ if(ev.target.closest?.('#sound,#enableMusic,#restartAudio'))return;
+ if(A.needsTap())wake(true)
 }
 for(const k of ['pointerdown','touchend','keydown','click'])document.addEventListener(k,unlock,{capture:true,passive:true});
-$('enableMusic').onclick=wake;
-$('sound').onclick=()=>{if(!settings.muted&&settings.volume&&A.needsTap()){wake();return}settings.muted=!(settings.muted||!settings.volume);if(!settings.volume)settings.volume=78;apply();wake();A.fx('choose')};
+$('enableMusic').onclick=()=>wake(true);
+$('restartAudio').onclick=()=>{
+ if(settings.muted||!settings.volume)return;
+ A.wake(true,true);A.menu(scene==='game');A.fx('choose');bgAlert()
+};
+$('sound').onclick=()=>{if(!settings.muted&&settings.volume&&A.needsTap()){wake(true);return}settings.muted=!(settings.muted||!settings.volume);if(!settings.volume)settings.volume=78;apply();wake(true);A.fx('choose')};
 $('level').oninput=e=>{settings.volume=+e.target.value;settings.muted=!settings.volume;apply();wake()};
 $('bgLevel').oninput=e=>{settings.bgm=+e.target.value;apply();wake()};
 for(const k of ['longSong','motion','wait'])$(k).onchange=()=>{settings[k]=$(k).checked;apply()};
@@ -190,15 +199,28 @@ $('sim').onclick=()=>{
 $('study').onclick=$('proof').onclick=()=>{A.stopForeground();Learn.open(scene==='game'?history:[])};
 $('blueLearn').onclick=()=>{$('sheet').close();A.stopForeground();Learn.open(scene==='game'?history:[],'log')};
 $('album').onclick=$('book').onclick=()=>{A.stopForeground();Album.open({unlocked:[...awards],opponent:op,volume:settings.muted?0:settings.volume/100,unlockKyu:()=>rememberSong('kyuRare')})};
+let pageAway=false,alignSong=false;
 function freezeCheck(){
- const stop=document.hidden||($('sheet').open&&scene==='game'&&mode==='sing');
+ const background=pageAway||document.hidden;
+ const stop=background||($('sheet').open&&scene==='game'&&mode==='sing');
  if(frozen!==stop){
    if(stop)suspendedAt=performance.now();else wall+=performance.now()-suspendedAt;
    frozen=stop
  }
- A.pause(stop,document.hidden)
+ if(background&&mode==='sing')alignSong=true;
+ A.pause(stop,background)
 }
-document.addEventListener('visibilitychange',freezeCheck);
+function foreground(){
+ freezeCheck();
+ if(pageAway||document.hidden)return;
+ A.recover();
+ A.menu(scene==='game');
+ bgAlert()
+}
+document.addEventListener('visibilitychange',foreground);
+window.addEventListener('pagehide',()=>{pageAway=true;freezeCheck()});
+window.addEventListener('pageshow',()=>{pageAway=false;foreground()});
+window.addEventListener('focus',foreground);
 document.addEventListener('close',e=>{if(e.target===$('sheet')){freezeCheck();if(!$('mirrorPanel').hidden)A.stop('talk')}
  if(front())A.menu(scene==='game')
 },true);
@@ -328,6 +350,11 @@ $('songStart').onclick=()=>sing();
 function songTime(){
  if(!clock)return elapsed;
  if(frozen)return elapsed;
+ if(alignSong&&clock.ctx&&settings.volume&&!settings.muted){
+   if(A.needsTap()||clock.ctx.currentTime<=clock.stamp+elapsed)return elapsed;
+   wall=performance.now()-(clock.ctx.currentTime-clock.stamp)*1000;
+   alignSong=false
+ }
  const t=(performance.now()-wall)/1000;
  if(clock.ctx&&clock.ctx.state==='running'&&Math.abs(clock.ctx.currentTime-clock.stamp-t)<.7)return clock.ctx.currentTime-clock.stamp;
  return t;
@@ -336,7 +363,7 @@ const lyrics=[[0,'やーきゅーうー'],[1.7,'すーるなら'],[4,'こうい�
 async function sing(){
  if(mode!=='ready')return;
  const id=++token;currentSong=history.at(-1)?.result===0?'tie':settings.longSong||!history.length?'full':'short';
- target={full:11,short:3,tie:1.5}[currentSong];state('sing');clock=null;elapsed=-.01;A.stop('talk');lastLine=null;
+ target={full:11,short:3,tie:1.5}[currentSong];state('sing');clock=null;alignSong=false;elapsed=-.01;A.stop('talk');lastLine=null;
  $('drum').style.setProperty('--cueLight','0');
  $('drum').querySelector('small').textContent=currentSong==='tie'?'ほい！で一打':'よい！で一打';
  text('line','♪　'+(currentSong==='tie'?'あいこでほい！':'野球拳'));text('beatText','♪');text('prompt','最後の合図までに手を決めよう');
@@ -493,6 +520,16 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&scene!=='title')$('home').click();
 });
 const cv=$('confetti'),g=cv.getContext('2d'),sparks=[];let anim=0,prev=0;
+// Track in-app browser chrome without resizing the game during pinch zoom or text input.
+function fitViewport(){
+ const view=window.visualViewport;
+ if(!view||Math.abs(view.scale-1)>.01||document.activeElement?.matches('input,textarea'))return;
+ document.documentElement.style.setProperty('--visual-height',Math.round(view.height)+'px');
+}
+fitViewport();
+window.visualViewport?.addEventListener('resize',fitViewport);
+window.addEventListener('pageshow',fitViewport);
+window.addEventListener('resize',fitViewport);
 function size(){const d=Math.min(1.6,devicePixelRatio);cv.width=innerWidth*d;cv.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}
 size();addEventListener('resize',size);
 function burst(x,y,n,heart=false){

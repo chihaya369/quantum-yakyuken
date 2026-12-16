@@ -1,0 +1,115 @@
+/* A web view may expose a smaller visual viewport than its CSS viewport. */
+:root {
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --viewport:100vh;
+  --screen:min(var(--viewport),var(--visual-height,100vh));
+  --room:calc(var(--screen) - var(--safe-top) - var(--safe-bottom));
+}
+@supports (height:100dvh){:root{--viewport:100dvh}}
+#festival{height:var(--screen);container-type:size}
+#sheet #audioHelp{display:flex;align-items:center;gap:.7em;font-size:.9em;line-height:1.45}
+#sheet #restartAudio{flex:none;min-height:38px;color:var(--aqua)}
+dialog:is(#sheet,#albumDia,#yoiLearn,#ypDialog,#shareStudio)[open]{
+  inset:var(--safe-top) var(--safe-right) calc(var(--safe-bottom) + var(--viewport) - var(--screen)) var(--safe-left);
+  margin:auto;
+  max-height:min(94dvh,calc(var(--room) - 12px));
+  max-width:min(96vw,calc(100vw - var(--safe-left) - var(--safe-right) - 12px))
+}
+@media (max-aspect-ratio:1/1){
+  #flash{top:max(22%,calc(42px + var(--safe-top)));font-size:12px;padding:.42em .9em}
+  #title .tmenu{bottom:calc(max(43px,6.6dvh) + var(--safe-bottom))}
+  #title #creatorX{min-height:clamp(28px,calc(var(--screen)*.047),40px)}
+  #title .splash{top:max(0px,36dvh - 62vw,var(--safe-top));height:min(91vw,calc(var(--room)*.56))}
+  #title #logo{width:min(81vw,calc(var(--room)*.47))}
+  #setup .tagline{display:none}
+  #setup #candidates .candidate img{height:min(36vw,19.5dvh,max(60px,calc((var(--room) - 23em - 58px)/2)))}
+  #game #pet,#reaction{top:max(27%,calc(42px + var(--safe-top)))}
+  #game .hero{overflow:hidden}
+  #game .moon{width:min(88vw,calc(var(--screen)*.39))}
+  #game{font-size:clamp(10px,min(3.32vw,calc(var(--room)*.0175)),20px)}
+  #game .match{justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
+  #game .board,#game #actions{flex:none}
+  #game #actions{height:auto;min-height:min(42dvh,calc(var(--room)*.43))}
+  #game #hands button{width:min(25.5vw,calc(var(--room)*.14))}
+  @container (max-height:710px){
+    #game .hero{bottom:62%}
+    #game .match{top:39%}
+    #game .side small{display:none}
+    #game #actions{min-height:0}
+    #game #hands{margin:.58em auto 1em}
+    #game #track{margin:.4em auto}
+    #setup .choosing{font-size:12px}
+    #setup h2{font-size:1.5em}
+    #setup .subtitle{min-height:2em;padding:.25em}
+    #setup #start{font-size:1.25em}
+  }
+  @container (max-height:620px){
+    #setup #candidates{gap:.57em;margin:.72em auto .3em}
+    #setup .personal{gap:.42em;margin:.3em auto .44em;padding-block:.42em}
+    #game #pet{font-size:11px}
+    #game #hands{margin:.44em auto .9em}
+    #game #track{margin:.3em auto}
+    #game #extras{height:3.57em}
+    #game #drum{height:4em}
+    #title #begin{margin:.3em 0 .7em;font-size:1.55em}
+    #title .chapter{font-size:1.13em}
+  }
+  @container (max-height:530px){
+    #setup #candidates{max-width:100%;gap:.44em;margin:.55em auto .25em}
+    #setup #candidates .candidate{display:flex;align-items:center;gap:.22em;padding:0}
+    #setup #candidates .candidate[aria-pressed=true]{transform:translateY(-.23em)}
+    #setup #candidates .candidate[aria-pressed=true]:before{content:"✓";inset:1px auto auto 1px;padding:.05em .32em}
+    #setup #candidates .candidate img{width:40%;height:clamp(41px,calc(var(--room)*.124),65px);mask-image:none}
+    #setup #candidates strong{margin:0;font-size:clamp(10px,2.86vw,12px);letter-spacing:-.035em;white-space:nowrap}
+    #setup #avatars img{width:31px}
+    #game #pet{padding:.16em .36em;min-width:5em;top:max(27%,calc(38px + var(--safe-top)))}
+    #game #petBonus{display:none}
+    #game #hearts{font-size:1.25em}
+    #game .board{padding:.2em 0}
+    #game .lights{margin:.1em 0}
+    #game #actions{min-height:0}
+    #game #beatText{font-size:1.6em}
+    #game .footnote{margin-top:.16em}
+    #title #logo{width:min(72vw,calc(var(--room)*.42))}
+    #title .chapter{display:none}
+    #title .tmenu{bottom:calc(41px + var(--safe-bottom))}
+  }
+}
+@media(min-aspect-ratio:1001/1000) and (max-height:625px){
+  #flash{top:42px}
+  #tools{inset:max(5px,var(--safe-top)) max(1.5vw,var(--safe-right)) auto max(1.5vw,var(--safe-left))}
+  #title .tmenu{left:max(1.8%,var(--safe-left));top:calc(var(--safe-top) + var(--room)*.53)}
+  #title .byline{right:max(1.7%,var(--safe-right));bottom:max(1.4%,var(--safe-bottom))}
+  #title #logo{width:min(91%,calc(var(--room)*.66))}
+  #setup{padding-inline:var(--safe-left) var(--safe-right);padding-bottom:max(12px,var(--safe-bottom))}
+  #setup .choosing{max-width:100%}
+  #game .hero{left:var(--safe-left);bottom:var(--safe-bottom)}
+  #game .match{right:max(1.6vw,var(--safe-right));bottom:max(1.3dvh,var(--safe-bottom));justify-content:safe center;overflow-y:auto}
+  #game .board,#game #actions{flex:none;height:auto}
+  #game #actions{padding-bottom:2px}
+  @container (max-height:390px){
+    #setup #candidates .candidate img{height:clamp(42px,calc(var(--room) - 245px),calc(var(--room)*.23))}
+    #setup .personal{margin:.3em auto .4em;padding-block:.25em}
+    #setup #start{font-size:1.15em;padding-block:.35em}
+    #game .match{top:40px}
+    #game .board{padding-block:.18em}
+    #game #hands{margin:.4em auto .75em}
+    #game #hands button{width:min(12vw,calc(var(--room)*.18))}
+    #game #track{margin-block:.25em}
+  }
+  @container (max-height:310px){
+    #setup #chooseTitle{font-size:1.38em}
+    #setup #candidates{margin:.55em auto 0}
+    #setup #candidates .candidate img{height:min(20cqh,calc(var(--room) - 212px))}
+    #game #beatText{font-size:1.55em}
+    #game .board{padding-block:0}
+    #game #hands{margin:.22em auto .64em}
+    #game .footnote{margin-top:.1em}
+    #game #actions{padding-bottom:0}
+  }
+}

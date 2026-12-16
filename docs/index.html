@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="ja">
+<!-- Original program code only: MIT © 2026 電脳ちはや神社. Assets and data excluded.
+     https://github.com/chihaya369/quantum-yakyuken#ライセンス -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -27,6 +29,7 @@
 <link rel="stylesheet" href="album.css">
 <link rel="stylesheet" href="hover.css">
 <link rel="stylesheet" href="share.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -69,7 +72,7 @@
 <div id="garden"></div><canvas id="confetti" aria-hidden="true"></canvas>
 <nav id="tools">
 <button id="home" hidden>‹ 戻る</button><button id="sim" aria-haspopup="dialog" title="blueqatで事前に計算したデータと、相手の手が決まる仕組み"><strong>blueqat</strong><span id="simBits">8量子ビット</span><b id="simKind">シミュレーション</b><i aria-hidden="true">i</i></button>
-<div class="right"><button id="guide" title="遊び方と設定"><svg><use href="#help"/></svg><span>遊び方</span></button><button id="enableMusic" hidden>♫ BGM再生</button><button id="sound" aria-label="音声"></button><button id="wide" aria-label="全画面"><svg><use href="#expand"/></svg></button></div>
+<div class="right"><button id="guide" title="遊び方と設定"><svg><use href="#help"/></svg><span>遊び方</span></button><button id="enableMusic" hidden>♫ 音を出す</button><button id="sound" aria-label="音声"></button><button id="wide" aria-label="全画面"><svg><use href="#expand"/></svg></button></div>
 </nav>
 <section id="title" class="scene">
 <div class="splash" aria-hidden="true"></div>
@@ -180,6 +183,7 @@
 <div class="sheetHead"><h2 id="caption"></h2><button id="close" aria-label="閉じる">×</button></div>
 <section id="guidePanel">
 <div class="settings"><label>全体音量 <input type="range" id="level" min="0" max="100"></label><label>伴奏BGM <input type="range" id="bgLevel" min="0" max="100"></label><label><input type="checkbox" id="motion"> 動きを控える</label><label><input type="checkbox" id="longSong"> 毎回、歌い出しから（あいこを除く）</label><label><input type="checkbox" id="wait"> 毎回、手を選んで開始</label></div>
+<p id="audioHelp"><button class="trim" id="restartAudio">♫ 音声を再起動</button> アプリから戻って音が出ないときに</p>
 <h3>先に３勝したら勝ち！</h3>
 <p>最初に手をひとつ選ぶと歌が始まります。<b>「よい！」の瞬間まで</b>手を選び直せます。ポン太は葉っぱ札、こまちはもみじ札を３枚持っています。負けるたびに札が１枚減り、ポーズが変わります。他の４人は装備が一つずつ外れます。あいこは「ほい！」でもう一番。出し忘れたときは、そのまま同じ手でやり直せます。</p>
 <p>２番目からは短い掛け声です。和太鼓の光の輪が打面に重なり、札が金色になったらひと叩き。合図とのずれが155ミリ秒以内なら「極」、365ミリ秒以内なら「良」です。太鼓を叩かずにじゃんけんだけでも遊べます。</p>
@@ -251,5 +255,5 @@
 <section id="rankPanel" hidden></section>
 <section id="confirmPanel" hidden><p id="ask"></p><button id="yes" class="hot">戻る</button><button class="trim" id="no">やめる</button></section>
 </dialog>
-<script src="measurements.js"></script><script src="quantum.js"></script><script src="bell-data.js"></script><script src="bell.js"></script><script src="lines.js"></script><script src="core.js"></script><script src="postcard.js"></script><script src="social-movie.js"></script><script src="share.js"></script><script src="photo.js"></script><script src="learn.js"></script><script src="album.js"></script><script src="yoi.js"></script>
+<script src="measurements.js"></script><script src="quantum.js"></script><script src="bell-data.js"></script><script src="bell.js"></script><script src="lines.js"></script><script src="core.js?v=mobile1"></script><script src="postcard.js"></script><script src="social-movie.js"></script><script src="share.js"></script><script src="photo.js"></script><script src="learn.js"></script><script src="album.js"></script><script src="yoi.js?v=mobile1"></script>
 </body></html>

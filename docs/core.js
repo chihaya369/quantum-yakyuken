@@ -3,19 +3,59 @@ window.asset=key=>window.localAssets?.[key]||key;
 window.YoiAudio=(()=>{
   let ctx,out,vol=.8,paused=false,hidden=!!document.hidden;
   let bed,loop,requested='',bg=.68,preview='',onState=()=>{};
+  let probe,stalled=false;
   const cache=new Map(), active={}, version={};
-  function wake(){
+  function openContext(){
+    const c=new (window.AudioContext||window.webkitAudioContext)();
+    const master=c.createGain(),music=c.createGain();
+    master.gain.value=vol;master.connect(c.destination);
+    music.gain.value=0;music.connect(master);
+    // A closed or persistently stalled audio graph can only be replaced in a tap.
+    if(ctx){
+      ctx.onstatechange=null;
+      out.disconnect();
+      if(ctx.state!=='closed')ctx.close().catch(()=>{});
+      requested='';loop=null;
+    }
+    ctx=c;out=master;bed=music;stalled=false;
+    c.onstatechange=()=>{if(c===ctx)onState()};
+    for(const [bus,t] of Object.entries(active)){
+      const offset=t.s?Math.max(0,t.clock.ctx.currentTime-t.clock.stamp):t.offset;
+      if(t.s)t.s.onended=null;
+      t.s=null;t.offset=offset;t.clock.ctx=c;
+      t.g=c.createGain();t.g.gain.value=t.gain;t.g.connect(out);
+      if(bus!=='song'||!paused)startBuffer(bus,t,.005,offset);
+    }
+    mix();
+  }
+  function wake(gesture=false,restart=false){
     try{
-      if(!ctx){
-        ctx=new (window.AudioContext||window.webkitAudioContext)();
-        out=ctx.createGain();out.gain.value=vol;out.connect(ctx.destination);
-        bed=ctx.createGain();bed.gain.value=0;bed.connect(out);
-        ctx.onstatechange=()=>onState();
-        mix();
-      }
-      if(!hidden&&ctx.state!=='running')ctx.resume().catch(()=>{});
+      if(!ctx||(gesture&&!hidden&&(restart||stalled||ctx.state==='closed')))openContext();
+      if(!hidden&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>onState());
+      if(gesture&&!hidden)checkClock();
     }catch{}
     return ctx;
+  }
+  // On return from another app WebKit can report "running" with a frozen clock.
+  // Probe only around a return or unlock. A pending resume must never block the UI.
+  function checkClock(retry=true){
+    clearTimeout(probe);
+    const c=ctx,stamp=c.currentTime;
+    probe=setTimeout(()=>{
+      if(hidden||c!==ctx)return;
+      if(c.state==='running'&&c.currentTime>stamp){stalled=false;onState();return}
+      if(retry&&c.state!=='closed'){
+        if(c.state==='running'){
+          c.suspend().then(()=>{if(!hidden&&ctx===c)return c.resume()}).catch(()=>onState());
+        }else wake();
+        checkClock(false);
+      }else stalled=c.state==='running';
+      onState();
+    },retry?260:460);
+  }
+  function recover(){
+    if(hidden||!ctx)return;
+    wake();checkClock();onState();
   }
   function load(path){
     if(!ctx)return Promise.resolve(null);
@@ -81,7 +121,7 @@ window.YoiAudio=(()=>{
     if(!buf||id!==version[bus])return null;
     const g=ctx.createGain(),clock={ctx,stamp:ctx.currentTime};
     g.connect(out);g.gain.value=gain;
-    const track=active[bus]={buf,g,clock,repeat:loop,s:null,offset:0};
+    const track=active[bus]={buf,g,gain,clock,repeat:loop,s:null,offset:0};
     if(bus!=='song'||!paused)startBuffer(bus,track,bus==='song'?.055:.005);
     mix();return clock;
   }
@@ -98,7 +138,10 @@ window.YoiAudio=(()=>{
       }else if(!flag&&!t.s)startBuffer('song',t,.005,t.offset);
     }
     if(change)mix();
-    if(visibilityChange)(hidden?ctx.suspend():ctx.resume()).catch(()=>{});
+    if(visibilityChange&&hidden){
+      clearTimeout(probe);
+      if(ctx.state!=='closed')ctx.suspend().catch(()=>{});
+    }
   }
   function tone(f,end,length,gain,delay=0,type='sine'){
     if(!ctx||!vol||paused)return;
@@ -113,10 +156,10 @@ window.YoiAudio=(()=>{
     const notes=({victory:[523,659,784,988,1047,1318],win:[659,784,1047],loss:[466,349],draw:[784,784],peek:[440,659,988,1320],heart:[932,1397],choose:[784]})[k]||[990];
     notes.forEach((n,i)=>{tone(n,n,.31,.087,i*.082);tone(n*2,n*2,.128,.022,i*.082)});
   }
-  return {wake,load,fx,stop,play,menu,pause,
+  return {wake,load,fx,stop,play,menu,pause,recover,
     voice:(i,k,j)=>play('talk','voice/'+i+'-'+k+'-'+j+'.mp3',.97),
     music:(i,m)=>play('song','music/'+i+'-'+m+'.mp3',.88),
-    needsTap:()=>!!ctx&&!hidden&&ctx.state!=='running',
+    needsTap:()=>!hidden&&(!ctx||stalled||ctx.state!=='running'),
     onState(fn){onState=fn},
     preview(kind){preview=kind;mix()},
     stopForeground(){stop('talk');stop('song')},
