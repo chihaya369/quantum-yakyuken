@@ -222,7 +222,7 @@
       const data=c.toDataURL('image/png');$('Poster').src=data;$('Poster').alt=name+'の記念カード';
       $('Save').href=data;$('Save').download='Yakyuken-'+id+'.png';$('Save').hidden=false;$('Poster').hidden=false;
       $('Share').hidden=false;
-      $('Share').onclick=()=>window.YoiSocial.openStill($('Poster'),{kind:'gift',caption:'「'+name+'」の'+(pat?'なでなでバッジ':'絵札')+'を手に入れた！\n#量子もつれ野球拳',alt:'量子もつれ野球拳 〜宵の華〜 のおみやげ。'+name+'の'+(pat?'なでなでバッジ':'絵札')+'。'});
+      $('Share').onclick=()=>window.YoiSocial.openStill($('Poster'),{kind:'gift',caption:'量子もつれ野球拳、今夜のおみやげは…🏮\n'+(pat?name+'をなでなでして、バッジをゲット！':'絵札「'+name+'」をゲット！')+'\n#量子もつれ野球拳',alt:'量子もつれ野球拳 〜宵の華〜 のおみやげ。'+name+'の'+(pat?'なでなでバッジ':'絵札')+'。'});
       set('Status','')
     }catch{if(token===printToken)set('Status','カードを作れませんでした。一覧からもう一度お試しください。')}
   }

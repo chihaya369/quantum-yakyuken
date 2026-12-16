@@ -85,7 +85,7 @@
 #shareStudio #ssPrivacy[data-personal=true]{color:#ffcf92}
 #shareStudio :is(textarea,input[type=text],input[type=url]){border:1px solid #64557e;min-width:0;width:100%;color:#fff8e6;border-radius:11px;background:#0c0e29;font:500 16px/1.5 "Yu Gothic UI",Meiryo,sans-serif;padding:9px 11px;display:block}
 #shareStudio textarea{resize:vertical;min-height:86px}
-#shareStudio #ssText{flex:auto;min-height:105px}
+#shareStudio #ssText{flex:auto;min-height:144px;field-sizing:content;max-height:max(210px,36dvh)}
 #shareStudio .ssLine label{color:var(--gold);font-size:16px;white-space:nowrap}
 #shareStudio .ssLine #ssCount{color:var(--ssDim);font-size:13px;margin-right:auto}
 #shareStudio :is(.ssLine,#ssAltRow) button{min-height:32px;border-radius:20px;color:var(--aqua);font-size:13px}

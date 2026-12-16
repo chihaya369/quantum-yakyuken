@@ -97,7 +97,7 @@ Object.assign(env.YoiAudio,{
   voice(...args){voice=args},music(i,k){song=k;return null}
 });
 // Exercise the same pure formatting and parsing code as the browser, without creating a dialog.
-const shareScope={window:{},URL};
+const shareScope={window:{LINES:env.LINES,Quantum:env.Quantum},URL};
 vm.runInNewContext(read('share.js').replace('Object.freeze({setup,open,openStill})','{makeCode,readCode,publicBase,caption}'),shareScope);
 const social=shareScope.window.YoiSocial;
 for(const op of roster.keys())for(const goal of [0,200,2100,6667,7750,7900]){
@@ -106,7 +106,16 @@ for(const op of roster.keys())for(const goal of [0,200,2100,6667,7750,7900]){
   assert.equal(social.readCode(code.slice(0,-1)+((Number(code.at(-1))+1)%10)),null);
 }
 for(const op of roster.keys()){
-  assert(social.caption({kind:'invite',op},2,false).includes(roster[op]));
+  const invitation={kind:'invite',op};
+  for(const style of [0,1,2]){
+    const post=social.caption(invitation,style,false);
+    assert(post.split('\n')[0].includes('量子もつれ') && post.split('\n')[0].includes('野球拳'));
+    assert(post.endsWith('#量子もつれ野球拳'));
+  }
+  const favorite=social.caption(invitation,2,false);
+  assert(favorite.includes(roster[op]) && env.LINES[op].intro.some(line=>favorite.includes(line)));
+  assert(social.caption(invitation,1,false).includes('シミュレーション'));
+  assert(social.caption({...invitation,hardware:true},1,false).includes('実機'));
 }
 // Each code has a valid checksum but the leading digit points outside the six-person roster.
 for(const code of ['YQ-00000-0','YQ-70000-9','YQ-90000-3'])assert.equal(social.readCode(code),null);

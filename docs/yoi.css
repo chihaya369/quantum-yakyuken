@@ -471,6 +471,10 @@ h1{filter:drop-shadow(0 .2em .28em #0808288f)}
 .blueButtons{display:flex;justify-content:center;align-items:center;gap:.6em 1.35em;flex-wrap:wrap;margin-top:1.1em}
 #sheet .blueLink{display:inline-block;font-weight:800;color:#8afff2;text-underline-offset:.28em;padding:.46em 0}
 #sheet .blueLink:is(:hover,:focus-visible){color:#ffdf87}
+#hardwarePlan{margin:.9em 0;border-left:3px solid var(--aqua);padding:.7em 1em;background:#63ffeb0b;font-size:.94em;border-radius:0 .7em .7em 0}
+#sheet #hardwarePlan h3{font-size:1.08em;margin:0}
+#sheet #hardwarePlan p{margin:.35em 0 0}
+#sheet #hardwarePlan .blueLink{padding:0}
 .lessonHead,.lessonButtons{display:flex;justify-content:space-between;align-items:center;gap:.65em;flex-wrap:wrap}
 .lessonHead{font-size:.9em;color:#dad7ed}
 #lessonMode{background:#213952;color:#93fff3;border:1px solid #78ded965;border-radius:2em;padding:.14em .9em}

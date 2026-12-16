@@ -39,7 +39,7 @@
       <div class="ypView">
         <div class="ypCrop">
           <canvas id="ypCanvas" width="768" height="768" tabindex="0" aria-label="写真の位置をドラッグまたは矢印キーで調整"></canvas>
-          <button id="ypFirst" type="button"><svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M39 52H10a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v19"/><circle cx="20" cy="23" r="5"/><path d="m6 44 13-10 7 5 13-14 14 11M50 39v20M40 49h20"/></svg><b>写真を選ぶ</b><small>VRChatの写真も使えます</small></button>
+          <button id="ypFirst" type="button"><svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M39 52H10a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v19"/><circle cx="20" cy="23" r="5"/><path d="m6 44 13-10 7 5 13-14 14 11M50 39v20M40 49h20"/></svg><b>写真を選ぶ</b><small>イラストも使えます</small></button>
         </div>
         <div id="ypZoomBar"><label for="ypZoom">拡大</label><input type="range" id="ypZoom" min="1" max="5" step=".01" value="1"><button type="button" id="ypReset">元に戻す</button></div>
       </div>
@@ -199,7 +199,7 @@
     q('Unlock').textContent=data.hearts>=3?'♥ ♥ ♥　猫耳の飾り枠を獲得！':'なでなででハートを3個集めると、猫耳の飾り枠が使えます。';
     all('[data-frame]')[3].disabled=data.hearts<3;
     const vs=(data.revived?'復活戦　':'')+number(data.wins)+'勝 '+number(data.losses)+'敗 '+number(data.draws)+'分';
-    copyText='量子もつれ野球拳で'+data.opponent+'と対戦！ '+vs+'　'+number(data.score)+'点\n'+(data.hardware?'実機データ':'量子シミュレーション')+'で遊びました。\n#量子もつれ野球拳';
+    copyText='量子もつれで野球拳、最後はふたりで記念撮影📸\n'+data.opponent+'とよよいの、よい！\n'+vs+'　'+number(data.score)+'点（'+(data.hardware?'実機データ':'量子シミュレーション')+'）\n#量子もつれ野球拳';
     q('Post').value=copyText;tell('写真を仕上げています…');
     try{
       const loaded=await Promise.all([img(data.me),img(data.foe),img(window.asset('art/hanabi.webp')).catch(()=>null)]);

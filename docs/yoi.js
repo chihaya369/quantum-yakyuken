@@ -40,6 +40,13 @@ for(let i=0;i<15;i++){
  $('petals').append(flake)
 }
 text('origin',info.source+'　'+info.shots+'件の保存済み測定結果から'+info.count+'組を使用。プレイ中に量子計算の実行や課金はありません。');
+if(!info.hardware && $('hardwarePlan') && $('guidePlan')){
+ const accessNote='現在、制作環境から量子コンピュータの実機に接続できず、原因はまだ分かっていません。接続できたら、同じ回路を実機で動かし、測定結果を確認してから本戦のデータを切り替える予定です。';
+ text('accessNote',accessNote);
+ text('guidePlan','本戦は現在、blueqatのシミュレーション結果を使っています。'+accessNote);
+ show('hardwarePlan',true);
+ show('guidePlan',true);
+}
 const perfect=!info.hardware&&info.matches===info.count;
 const pairCount=info.qubits/2;
 const basisStory='ベル状態（Φ⁺）の両側をZ基底で測ると、理想的には各ペアの結果は00か11です。';

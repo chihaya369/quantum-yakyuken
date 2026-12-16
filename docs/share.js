@@ -47,20 +47,29 @@ function publicBase(s){
  }catch{return ''}
 }
 function caption(d,type,stats){
- const a=d.opponent||names[d.op],sim=d.hardware?'実機データ':'量子シミュレーション';
+ const a=d.opponent||names[d.op];
  if(d.kind==='invite'||!stats){
-  return [
-   d.kind==='invite'?'野球拳するなら、よよいのよい！🏮\n歌って、なでて、三本先取！今夜は６人のうち誰と遊ぶ？':a+'と夏祭りで野球拳！🏮\n勝負のあとは、ふたりで記念撮影。',
-   '相手の手と隠し手、どうしてそろう？🏮\nblueqatで事前に計算した'+sim+'の結果を使って、野球拳で遊んでみよう！',
-   a+'とひと勝負！\nなでなですると透視が増えるって、どういうこと？😂'
-  ][type]+'\n'+hash
+  if(type===2){
+   const introIndex=[0,1,0,1,1,1][d.op];
+   const line=window.LINES[d.op].intro[introIndex];
+   const quip=['その手、読んだのは猫の勘？ それとも量子もつれ？','化かされる前に「もつれ透視」で先手を取るぞ。','その低音、じゃんけんに必要ですか。','あいこになると、もう一回あの声が聞けるんです。','太鼓を叩く手と、じゃんけんする手。もう一本ほしい。','くっ、まだグーも出してないのに…！'];
+   return '量子もつれ野球拳、今夜の推しは'+a+'！\n「'+line+'」\n'+quip[d.op]+'\n'+hash
+  }
+  if(type===1){
+   const source=d.hardware?'量子コンピュータの実機で測ったデータで勝負！':'blueqatで'+window.Quantum.info.qubits+'量子ビットをシミュレーション。';
+   return '量子もつれで相手の手を読めるか、野球拳で試してみよう👀\n'+source+'\nペアの片側から相手の手を、もう片側からヒントを作る仕掛けです。\n'+hash
+  }
+  return (d.kind==='invite'?'量子もつれの使い道、まさかの野球拳🤣\n相手の手が読める「もつれ透視」。\nなでなで3回で1回分チャージ！\nよよいの、よい！✊✌️✋':'量子もつれで野球拳！？🏮\n'+a+'とよよいの、よい！ 勝負のあとは記念に一枚📸')+'\n'+hash
  }
  const tally=d.wins+'勝'+d.losses+'敗'+d.draws+'分',score=num(d.score)+'点',win=d.wins===3;
- const log=d.history.slice(-10).map(r=>r.result===1?'🟢':r.result===0?'⚪':'🔴').join('');
- const special=d.revived?'復活戦で'+(win?'逆転！':'もうひと勝負！'):d.perfects?'太鼓で「極」を'+d.perfects+'回出した！':d.pats?'なでなで'+num(d.pats)+'回、透視'+num(d.peeks)+'回。':d.peeks?'もつれ透視を使ってみた！':win?'透視なしで勝てた！':'次こそ勝ちたい！';
- if(type===2)return '🏮 野球拳の挑戦状\n'+(win?a+'に勝って、'+score+'以上を出せる？':a+'に負けちゃった…！ 代わりに三本取れる？')+'\n'+challengeCode(d)+'\nタイトルの「シェア」からコードを入力！\n'+hash;
- if(type===1)return a+'と野球拳　'+(d.revived?'復活戦　':'')+tally+' ／ '+score+'\n'+(d.history.length>10?'直近10番 ':'')+log+'\nなでなで '+num(d.pats)+'回・透視 '+num(d.peeks)+'回・太鼓「極」 '+num(d.perfects)+'回\n'+hash;
- return a+'と野球拳！'+(win?' 三本取った！🎉':' くやしい、もう一戦！')+'\n'+tally+'で'+score+'。'+special+'\n'+hash
+ if(type===2)return '📣 量子もつれ野球拳からの挑戦状！\n'+(win?a+'に勝って、'+score+'以上を出せる？':a+'に負けた…！ 代わりに三本取ってくれる人、求む！')+'\n'+challengeCode(d)+'\nタイトルの「シェア」でコードを入力してね。\n'+hash;
+ if(type===1){
+  const log=d.history.slice(-10).map(r=>r.result===1?'🟢':r.result===0?'⚪':'🔴').join('');
+  return '量子もつれ野球拳 vs '+a+'🥁\n'+(d.revived?'復活戦　':'')+tally+' ／ '+score+'\n'+(d.history.length>10?'直近10番 ':'')+log+'\nなでなで '+num(d.pats)+'回・透視 '+num(d.peeks)+'回・太鼓「極」 '+num(d.perfects)+'回\n'+hash
+ }
+ const hook=win?(d.revived?'一度負けても、ここから逆転！':d.peeks?'「もつれ透視」で手の内、見えちゃった👀':'もつれ透視を使わずに三本取った！🎉'):(d.peeks?'透視まで使ったのに負けるって、どういうこと🤣':'次はなでなでで透視を増やしてリベンジだ！');
+ const drum=d.perfects?'　太鼓「極」'+num(d.perfects)+'回🥁':'';
+ return '量子もつれ野球拳で'+a+(win?'に勝った！':'に負けた…！')+'\n'+hook+'\n'+(d.revived?'復活戦　':'')+tally+' ／ '+score+drum+'\n'+hash
 }
 const markup=`
 <header class="ssHeader">
@@ -111,7 +120,7 @@ const markup=`
   </details>
   <div class="ssLine"><label for="ssText">投稿文</label><span id="ssCount"></span><button id="ssUndo" hidden>書き戻す</button><button id="ssCopyText">文章をコピー</button></div>
   <div class="ssBox" id="ssStyles"><button data-style="0">ひとこと</button><button data-style="1">戦績</button><button data-style="2">挑戦状</button></div>
-  <textarea rows="4" id="ssText" spellcheck="false" maxlength="1500" aria-label="投稿文" autocomplete="off"></textarea>
+  <textarea rows="5" id="ssText" spellcheck="false" maxlength="1500" aria-label="投稿文" autocomplete="off"></textarea>
   <div class="ssLine ssTools"><label><input id="ssLink" type="checkbox">ゲームのURLを追加</label><button id="ssAlt" title="画像の説明文を表示する">画像の説明文</button></div>
   <div id="ssUrlRow" hidden><div class="ssTake"><input type="url" autocomplete="off" id="ssUrl" placeholder="https://…" aria-label="公開済みゲームのURL"><button id="ssCopyUrl">URLをコピー</button></div><small id="ssUrlNote"></small></div>
   <div id="ssAltRow" hidden><textarea rows="3" readonly id="ssAltText" aria-label="画像の説明文"></textarea><button id="ssCopyAlt">説明文をコピー</button></div>
@@ -240,6 +249,9 @@ function open(input){
  };
  $('Url').oninput=refreshText;
  $('Url').value=publicBase(location.href);
+ if(invite && $('Url').value==='https://chihaya369.github.io/quantum-yakyuken/'){
+   $('Link').checked=true;show('UrlRow',true)
+ }
  $('Alt').onclick=()=>{show('AltRow',$('AltRow').hidden);$('Alt').setAttribute('aria-expanded',String(!$('AltRow').hidden))};
  all('[data-style]').forEach(b=>b.onclick=()=>generate(+b.dataset.style));
  function receive(){
