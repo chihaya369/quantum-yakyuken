@@ -1,0 +1,11 @@
+# Local packaging and test output
+/Yakyuken-Yoi*.html
+/*.zip
+/node_modules/
+/coverage/
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+Thumbs.db
