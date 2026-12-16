@@ -1,0 +1,118 @@
+/* Quantum stall. Scope to the modal so no match controls share these styles. */
+#yoiLearn{
+ --ink:#121837;--cream:#fffaed;--teal:#7ef4da;--coral:#ff908b;--gold:#ffda8f;--line:#bac3ef42;
+ position:fixed;inset:0;margin:auto;padding:0;box-sizing:border-box;
+ width:min(746px,96vw);max-width:none;height:auto;max-height:94vh;max-height:94dvh;
+ border:1px solid #e5c28d;border-radius:22px;overflow:hidden;
+ box-shadow:0 14px 80px #080918ac,0 0 0 4px #11173799;
+ text-align:left;letter-spacing:.01em;color:var(--cream);
+ font:500 clamp(14px,1.8vw,16px)/1.68 "Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+ background:radial-gradient(at 10% 0,#2c4065,transparent 53%),linear-gradient(132deg,#131b3d,#15132b);
+ color-scheme:dark;
+}
+#yoiLearn[open]{display:flex;flex-direction:column}
+#yoiLearn:not([open]),#yoiLearn [hidden]{display:none!important}
+#yoiLearn::backdrop{background:#070922bd;backdrop-filter:blur(6px)}
+#yoiLearn *,#yoiLearn *::after,#yoiLearn *::before{box-sizing:border-box}
+#yoiLearn :is(h2,h3,h4,p,nav,section,label,details,fieldset){position:static;inset:auto;transform:none;margin:0;padding:0;width:auto;height:auto;color:inherit;font-family:inherit;text-shadow:none;background:none;border:0}
+#yoiLearn :is(button,a){display:inline-flex;align-items:center;justify-content:center;position:relative;inset:auto;width:auto;min-width:0;min-height:44px;height:auto;padding:.54em .95em;margin:0;box-shadow:none;transform:none;text-shadow:none;text-decoration:none;border-radius:13px;color:var(--cream);border:1px solid var(--line);background:#ffffff0c;font:inherit;letter-spacing:.015em;font-weight:750;line-height:1.32;cursor:pointer;touch-action:manipulation;gap:.4em;transition:background .15s;white-space:normal;text-wrap:balance;text-align:center}
+#yoiLearn :is(button,a,summary,input):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#yoiLearn :is(button,a):hover{border-color:var(--gold);background:#ffffff1c}
+#yoiLearn :is(button,a):active{filter:brightness(1.2)}
+#yoiLearn button[aria-pressed=true]{color:var(--teal);background:#20545e;border-color:#6bdbca}
+#yoiLearn .ql-main{display:flex;width:100%;margin-top:.8em;background:linear-gradient(#ffe0a5,#ffc379);color:#371734;border-color:var(--gold);font-weight:900}
+#yoiLearn small,#yoiLearn .ql-soft{font-size:max(.87em,13px);line-height:1.65;color:#c3cce2}
+#yoiLearn code{font:600 .93em/1.6 Consolas,monospace;overflow-wrap:anywhere;color:#e7e8ff;letter-spacing:normal;user-select:text}
+#yoiLearn .ql-header{display:flex;align-items:center;gap:12px;padding:18px 26px 13px;flex:none}
+#yoiLearn .ql-header svg{width:36px;height:42px;flex:none;filter:drop-shadow(0 0 9px #ff815a66)}
+#yoiLearn .ql-header h2{font-size:1.42em;font-weight:900;line-height:1.35;letter-spacing:.13em;color:var(--gold)}
+#yoiLearn .ql-header small{display:block;font-size:12px;line-height:1.4;letter-spacing:.025em}
+#yoiLearn #ql-close{font-size:14px;background:#0e132c99;border-radius:24px;margin-left:auto;flex:none}
+#yoiLearn #ql-close span{font-size:20px;line-height:1}
+#yoiLearn nav{display:flex;gap:5px;padding:0 24px;border-bottom:1px solid var(--line);flex:none}
+#yoiLearn nav button{flex:1;padding:.7em .2em;border-radius:10px 10px 0 0;font-weight:800;border:none;border-bottom:3px solid transparent;background:none;color:#dbd9ef}
+#yoiLearn nav button[aria-pressed=true]{color:var(--gold);background:linear-gradient(transparent,#f6bf6c24);border-color:var(--gold)}
+#yoiLearn #ql-scroll{overflow:auto;overscroll-behavior:contain;padding:20px 28px 26px;scrollbar-color:#7781a9 transparent;scrollbar-width:thin;min-height:0;touch-action:pan-y;user-select:text}
+#yoiLearn #ql-scroll:focus-visible{outline:1px solid var(--gold);outline-offset:-3px}
+#yoiLearn h3{font-size:1.23em;line-height:1.55;font-weight:900;letter-spacing:.015em}
+#yoiLearn h4{font-size:1em;line-height:1.5;font-weight:750;margin:1em 0 .65em;color:var(--gold)}
+#yoiLearn p{margin:.55em 0 .85em;line-height:1.75;overflow-wrap:anywhere;text-wrap:pretty}
+#yoiLearn details{border-top:1px solid var(--line);margin-top:.8em;padding-top:.4em;font-size:.94em}
+#yoiLearn details+details{margin-top:.4em}
+#yoiLearn summary{list-style:none;display:flex;align-items:center;gap:.6em;cursor:pointer;min-height:44px;color:var(--teal);font-weight:750}
+#yoiLearn summary::-webkit-details-marker{display:none}
+#yoiLearn summary:before{content:"＋";color:var(--teal);width:1.6em;text-align:center;background:#6bd4bc1c;border-radius:50%;line-height:1.6em}
+#yoiLearn details[open] summary:before{content:"−"}
+#yoiLearn .ql-stage{padding:1.1em;background:radial-gradient(ellipse at left top,#1997a427,transparent 51%),radial-gradient(ellipse at right top,#f15d7e33,transparent 51%),#0c102b;border:1px solid var(--line);border-radius:18px;text-align:center}
+#yoiLearn .ql-pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;font-weight:700;color:var(--teal)}
+#yoiLearn .ql-pair div:last-child{color:var(--coral)}
+#yoiLearn .ql-pair>span{font:italic 800 3rem/1 Georgia,serif;color:var(--gold)}
+#yoiLearn .ql-pair strong{color:var(--cream);display:block;font-size:1.4em;margin:.18em 0;line-height:1.45}
+#yoiLearn .ql-pair code{display:flex;gap:4px;justify-content:center;color:inherit}
+#yoiLearn .ql-pair i{font-style:normal;border:1px solid currentColor;line-height:1.65em;width:1.45em;border-radius:5px;background:#8b92aa10}
+#yoiLearn #ql-prompt,#yoiLearn #ql-record,#yoiLearn #ql-stat{margin:.85em 0 .6em;line-height:1.6;font-weight:750;color:var(--gold);text-align:center}
+#yoiLearn #ql-choices button{padding:.8em .3em;background:#34345d}
+#yoiLearn #ql-choices button span{font-size:1.3em}
+#yoiLearn #ql-choices button:hover{background:#5e3c68}
+#yoiLearn :is(.ql-buttons,.ql-tabs,.ql-counts){display:flex;gap:.55em;align-items:stretch;justify-content:center;flex-wrap:wrap;margin-top:.6em}
+#yoiLearn :is(.ql-buttons,.ql-tabs,.ql-counts)>*{flex:1;padding:.55em .35em}
+#yoiLearn .ql-counts>div{border-radius:12px;background:#2d3657;text-align:center}
+#yoiLearn .ql-counts strong,#yoiLearn [data-test] strong{font-size:1.35em;display:block;line-height:1.45;color:var(--gold)}
+#yoiLearn [data-test]{flex-direction:column;gap:0}
+#yoiLearn [data-test] small{color:inherit}
+#yoiLearn .ql-gold{color:var(--gold)}
+#yoiLearn .ql-blue{color:var(--teal)}
+#yoiLearn .ql-red{color:var(--coral)}
+#yoiLearn table{border-collapse:collapse;width:100%;margin:.7em 0;font-variant-numeric:tabular-nums;font-size:.94em;text-align:center}
+#yoiLearn :is(th,td){padding:.5em .15em;border-bottom:1px solid var(--line);overflow-wrap:normal}
+#yoiLearn thead{color:var(--gold);background:#ffffff0e}
+#yoiLearn .ql-rule{background:#72f4f212;color:#ffebbc;text-align:center;border-radius:10px;padding:.65em .5em;margin:.8em 0}
+#yoiLearn .ql-rule b{color:var(--teal)}
+#yoiLearn .ql-split{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+#yoiLearn .ql-split>div{min-width:0}
+#yoiLearn .ql-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:.5em;align-items:center;text-align:center}
+#yoiLearn .ql-grid button{padding:.5em;background:#752f48;border-color:#ea7584}
+#yoiLearn .ql-grid button[aria-pressed=true]{background:#28535f;border-color:var(--teal)}
+#yoiLearn #ql-checks>div,#yoiLearn #ql-shot>div{display:flex;justify-content:space-between;gap:8px;padding:.28em .45em;border-bottom:1px solid var(--line)}
+#yoiLearn .ql-graph{padding:.7em .7em .35em;background:#0c112b;border-radius:16px;text-align:center}
+#yoiLearn .ql-graph svg{display:block;width:100%;height:auto}
+#yoiLearn #ql-theory{font-size:.9em;display:flex;align-items:center;justify-content:space-between}
+#yoiLearn #ql-theory strong{font-size:1.5em;color:var(--teal)}
+#yoiLearn label{display:flex;justify-content:space-between;align-items:center;min-height:2em}
+#yoiLearn output{font-weight:850;color:var(--gold)}
+#yoiLearn input[type=range]{display:block;appearance:auto;width:100%;height:40px;touch-action:none;accent-color:var(--teal);cursor:pointer;margin:0;border:none}
+#yoiLearn #ql-circuit a{color:var(--teal);margin-bottom:.8em}
+@media(max-width:660px){
+ #yoiLearn{max-height:96dvh;border-radius:17px}
+ #yoiLearn .ql-header{padding:12px 14px 8px;gap:8px}
+ #yoiLearn .ql-header svg{width:28px;height:auto}
+ #yoiLearn .ql-header small{font-size:11px}
+ #yoiLearn nav{padding:0 10px;gap:2px}
+ #yoiLearn #ql-scroll{padding:14px 16px 18px}
+ #yoiLearn #ql-close{padding:.5em .8em}
+ #yoiLearn .ql-split{grid-template-columns:1fr;gap:10px}
+ #yoiLearn h4{margin:.5em 0}
+ #yoiLearn .ql-graph svg{max-height:130px}
+ #yoiLearn .ql-stage{padding:.9em .65em}
+ #yoiLearn .ql-pair{gap:4px}
+ #yoiLearn .ql-pair>span{font-size:2rem}
+ #yoiLearn .ql-pair strong{font-size:1.28em}
+ #yoiLearn .ql-pair code{gap:3px}
+ #yoiLearn .ql-buttons{gap:5px}
+ #yoiLearn #ql-choices button{flex-direction:column;gap:2px}
+ #yoiLearn #ql-table{font-size:13px}
+}
+@media(max-width:360px){
+ #yoiLearn #ql-scroll{padding-inline:10px}
+ #yoiLearn #ql-close{font-size:12px;padding:.5em .7em}
+ #yoiLearn #ql-close span{display:none}
+ #yoiLearn nav button{font-size:13px}
+}
+@media(max-height:460px){
+ #yoiLearn{max-height:96dvh}
+ #yoiLearn .ql-header{padding:4px 16px 0}
+ #yoiLearn .ql-header small{display:none}
+ #yoiLearn .ql-header svg{width:24px;height:auto}
+ #yoiLearn nav button{padding:.3em;min-height:36px}
+ #yoiLearn #ql-scroll{padding-block:10px}
+}

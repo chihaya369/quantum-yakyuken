@@ -1,0 +1,121 @@
+#albumDia{
+ --abGold:#ffde98;--abTeal:#91f8ec;--abLine:#ffecce36;--abWhite:#fff9ef;
+ margin:auto;padding:0;position:fixed;inset:0;box-sizing:border-box;width:min(93vw,820px);
+ max-width:none;height:max-content;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+ color:var(--abWhite);color-scheme:dark;text-align:left;font:700 15px/1.5 "Yu Gothic UI","Meiryo",sans-serif;
+ background:radial-gradient(ellipse at 0 0,#4a264d,transparent 60%),linear-gradient(140deg,#22264f,#0c1230 78%);
+ border-radius:24px;border:1px solid #ffde98ba;box-shadow:0 22px 88px #09081ee0,inset 0 0 0 4px #120d35;
+ scrollbar-width:thin;scrollbar-color:#c9c1e880 #08091942;letter-spacing:normal
+}
+#albumDia::backdrop{background:#070920ce;backdrop-filter:blur(9px)}
+#albumDia:not([open]),#albumDia [hidden]{display:none!important}
+#albumDia *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#albumDia :is(button,a){font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;display:flex;align-items:center;justify-content:center;min-width:0;cursor:pointer;line-height:1.4;padding:0;box-shadow:none;transform:none;text-shadow:none;text-decoration:none;touch-action:manipulation;transition:background .15s,color .15s}
+#albumDia button:disabled{color:inherit;opacity:1;cursor:default;filter:none}
+#albumDia :is(button,a):focus-visible{outline:3px solid var(--abTeal);outline-offset:-3px}
+#albumDia :is(button,a):not(:disabled):hover{background-color:#fff2}
+#albumDia img{display:block;pointer-events:auto;max-width:100%;user-select:none}
+#albumDia .abTop{display:flex;gap:16px;align-items:center;padding:14px 19px;border-bottom:1px solid var(--abLine);background:linear-gradient(95deg,#23183c,#151835);position:sticky;top:0;z-index:4}
+#albumDia .abTop h2{margin:0 auto 0 0;padding:0;font:900 22px/1.3 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;color:var(--abGold);text-shadow:none}
+#albumDia .abTop h2:before{content:"✿";color:#ff93aa;font-size:1.18em;vertical-align:middle;margin-right:.35em}
+#albumDia .abTabs{border:1px solid var(--abLine);border-radius:50px;display:flex;gap:3px;background:#0a112d;padding:3px;font-size:14px}
+#albumDia .abTabs button{border-radius:50px;min-height:36px;padding:0 14px;transition:none}
+#albumDia .abTabs button[aria-pressed=true],#albumDia #abSave{background:linear-gradient(#ffedb9,#ffce78);color:#401f32;font-weight:900}
+#albumDia #abCount{margin-left:.55em;font-variant-numeric:tabular-nums}
+#albumDia #abClose{border:1px solid var(--abLine);width:40px;height:40px;border-radius:50%;font-size:25px}
+#albumDia section{position:relative;display:block;overflow:visible;width:auto;height:auto;inset:auto;margin:0;padding:18px 22px 22px;background:transparent}
+#albumDia #abCast,#albumDia .abGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#albumDia #abCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#albumDia .abArtist{background:#080d236b;border:1px solid var(--abLine);border-radius:14px;gap:6px;padding:7px 3px;font-size:13px;white-space:nowrap}
+#albumDia .abArtist img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 17%;background:#fff2}
+#albumDia .abArtist[aria-pressed=true]{border-color:var(--abWho);box-shadow:inset 0 0 0 1px var(--abWho);color:var(--abWho);background:#fff1}
+#albumDia .abAudioBar{display:flex;align-items:center;gap:10px;background:#0b0c2380;margin:13px 0;border-radius:13px;border-left:4px solid var(--abWho);padding:6px 8px 6px 16px}
+#albumDia #abSub{flex:1;min-width:0;font-size:16px}
+#albumDia #abStop,#albumDia .abActions :is(a,button){border:1px solid var(--abLine);border-radius:22px;min-height:38px;padding:0 15px;color:var(--abTeal)}
+#albumDia #abStop:disabled{opacity:.45}
+#albumDia .abPlayer{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:18px;--abH:clamp(328px,55dvh,480px)}
+#albumDia .abStage{display:grid;grid-template-rows:1fr auto;gap:10px;min-height:0;height:var(--abH)}
+#albumDia .abFace{position:relative;min-height:0;display:grid;place-items:end center;overflow:hidden;border-radius:18px;border:1px solid var(--abLine);background:repeating-conic-gradient(from -10deg,#ffffff0c 0deg 10deg,transparent 10deg 20deg),radial-gradient(ellipse at 50% 26%,var(--abWho),#28244c 92%)}
+#albumDia #abPortrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+#albumDia #abSinger{position:relative;width:100%;text-align:center;padding:42px 0 11px;background:linear-gradient(transparent,#130d30ee 90%);color:var(--abWhite);font:900 22px/1.2 "Yu Mincho",serif;letter-spacing:.06em}
+#albumDia #abMusic{display:grid;gap:6px}
+#albumDia :is(.abTrack,.abClip){justify-content:flex-start;text-align:left;gap:9px;min-height:42px;padding:6px 12px;border-radius:11px}
+#albumDia .abTrack{background:#ffffff0c;border:1px solid var(--abLine)}
+#albumDia .abTrack.abBonus[aria-pressed=false]{background:linear-gradient(105deg,#6f244c,#342050);color:#fff1b9;border-color:#f6c36d}
+#albumDia .abTrack.abBonus[aria-pressed=false]:hover{background:linear-gradient(105deg,#913363,#512d6d);color:#fff}
+#albumDia .abTrack small{margin-left:auto;color:var(--abGold)}
+#albumDia :is(.abTrack,.abClip):before{content:"▶";color:var(--abWho);font:900 13px/1 Arial;width:14px;flex:none;text-align:center}
+#albumDia :is(.abTrack,.abClip)[aria-pressed=true]:before{content:"■";color:#231532}
+#albumDia :is(.abTrack,.abClip):disabled{opacity:.58}
+#albumDia .abBook{display:flex;flex-flow:column;gap:8px;min-width:0;height:var(--abH)}
+#albumDia .abLabel{color:var(--abGold);font-size:16px;font-weight:900;letter-spacing:.05em}
+#albumDia .abLabel:before{content:"✦";margin-right:.45em;color:#ff98ab}
+#albumDia #abN{color:#e1dcef;font-size:13px;margin-left:6px}
+#albumDia #abClips{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:#cac7df99 #141932;flex:1}
+#albumDia .abClip{width:100%;border-radius:4px;border-bottom:1px solid #fff2;padding:9px 5px;min-height:46px;font-size:14px;gap:6px}
+#albumDia .abClip small{font-size:12px;width:5.3em;color:var(--abTeal);flex:none}
+#albumDia :is(.abTrack,.abClip)[aria-pressed=true],#albumDia :is(.abTrack,.abClip)[aria-pressed=true]:hover{background:var(--abWho);color:#1a1631}
+#albumDia :is(.abTrack,.abClip)[aria-pressed=true] small{color:inherit}
+#albumDia .abGrid{margin:9px 0 17px}
+#albumDia .abPrize{border-radius:14px;background:#fff1;flex-direction:column;gap:4px;overflow:hidden;border:1px solid var(--abGold);justify-content:flex-start;padding-bottom:9px}
+#albumDia .abPrize div{width:100%;display:grid;place-items:center;aspect-ratio:3/2;background:radial-gradient(ellipse at 50% 100%,#433059,#141830);margin-bottom:4px}
+#albumDia #abBadges div{background:none;margin-top:8px}
+#albumDia .abPrize img{width:100%;height:100%;object-fit:cover}
+#albumDia :is(#abBadges .abPrize img,.abPrize div span){width:60%;height:auto;border:2px solid #ffdc8d;border-radius:50%;aspect-ratio:1}
+#albumDia .abPrize div span{display:grid;place-items:center;color:#c8bbdf;font-size:24px;border-color:#9280bc;background:repeating-linear-gradient(125deg,#fff1 0 2px,transparent 2px 6px)}
+#albumDia .abPrize:disabled{border-color:#ffffff36;background:#fff1}
+#albumDia .abPrize small{color:var(--abGold);padding-inline:2px}
+#albumDia .abPrize:disabled small{color:#e3dcec}
+#albumDia .abHint,#albumDia #abStatus{color:var(--abTeal);font-size:14px;margin:0;text-align:center}
+#albumDia .abActions{display:flex;gap:12px;justify-content:space-between;margin-bottom:12px}
+#albumDia #abPoster{width:min(100%,55dvh);height:auto;margin:auto;border-radius:14px}
+@media(min-width:571px) and (max-width:799px){
+ #albumDia .abArtist{flex-direction:column;gap:3px}
+}
+@media(max-width:710px){
+ #albumDia section{padding:12px 14px 16px}
+ #albumDia .abArtist{font-size:13px;gap:4px}
+ #albumDia .abArtist img{width:33px;height:33px}
+ #albumDia .abClip{font-size:13px}
+ #albumDia .abTabs button{padding:0 9px}
+ #albumDia .abTop{padding:10px 14px;gap:8px}
+ #albumDia .abTop h2{font-size:18px}
+ #albumDia #abSub{font-size:14px}
+ #albumDia .abTrack{font-size:13px}
+ #albumDia #abCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #albumDia #abBadges{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:570px){
+ #albumDia{width:95vw}
+ #albumDia .abTop{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 12px}
+ #albumDia .abTabs{grid-column:1/-1;grid-row:2;justify-content:stretch}
+ #albumDia .abTabs button{flex:1;font-size:13px;padding:0;min-height:34px}
+ #albumDia section{padding:10px 10px 14px}
+ #albumDia #abCast{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #albumDia .abArtist{gap:4px;border-radius:11px;padding:5px 0;font-size:clamp(11px,3.2vw,14px);min-height:42px}
+ #albumDia .abArtist img{width:clamp(25px,8.25vw,34px);height:auto;aspect-ratio:1}
+ #albumDia .abAudioBar{margin:8px 0;padding:4px 4px 4px 9px;min-height:51px;gap:4px}
+ #albumDia #abSub{font-size:13px;line-height:1.4}
+ #albumDia #abStop{font-size:12px;padding:0 8px}
+ #albumDia .abPlayer{display:flex;flex-flow:column;gap:10px}
+ #albumDia .abStage{height:auto;grid-template-rows:auto;grid-template-columns:minmax(85px,38%) 1fr;gap:7px}
+ #albumDia #abSinger{font-size:16px;padding-bottom:6px}
+ #albumDia #abMusic{gap:4px}
+ #albumDia .abTrack{min-height:39px;gap:4px;padding-inline:6px;font-size:12px}
+ #albumDia .abTrack small{font-size:11px}
+ #albumDia .abBook{height:clamp(155px,94dvh - 424px,420px);gap:4px}
+ #albumDia .abClip{padding:7px 3px;gap:4px}
+ #albumDia .abClip small{width:4.6em}
+ #albumDia .abPrize{font-size:14px}
+ #albumDia .abActions{gap:5px}
+ #albumDia .abActions :is(a,button){font-size:13px;padding-inline:8px;white-space:nowrap}
+}
+@media(max-width:364px){
+ #albumDia #abBadges .abPrize{font-size:13px}
+ #albumDia .abActions :is(a,button){font-size:12px;padding-inline:6px}
+}
+@media(max-height:480px) and (min-width:571px){
+ #albumDia .abTop{position:relative;padding-block:7px}
+ #albumDia .abPlayer{--abH:285px}
+ #albumDia .abAudioBar{margin:6px 0}
+}

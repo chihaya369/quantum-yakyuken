@@ -1,0 +1,44 @@
+/* Keep dark labels on their own light surfaces even when a generic hover rule applies. */
+#yoiLearn .ql-main:is(:hover,:focus-visible){
+  color:#371734;
+  background:linear-gradient(#fff1c6,#ffd38b);
+  border-color:#fff1c6;
+  box-shadow:0 0 14px #ffc37845;
+}
+#albumDia .abArtist[aria-pressed=true]:is(:hover,:focus-visible){
+  background:#211934;
+  border-color:var(--abWho);
+  color:var(--abWho);
+}
+#albumDia :is(.abTabs button,.abTrack,.abClip)[aria-pressed=true]:focus-visible,
+#albumDia #abSave:focus-visible{
+  outline-color:#271937;
+  outline-offset:-4px;
+}
+/* Light the edges instead of washing out white lettering. */
+:is(#festival,#sheet) button.hot:enabled:is(:hover,:focus-visible){
+  filter:drop-shadow(0 0 .33em #ffcf738c);
+  color:#fff9ea;
+  background:linear-gradient(#ffb856 0%,#f65347 12%,#ce1946 30%,#bd0c3d 75%,#94114d 100%);
+  text-shadow:0 2px 2px #810d38;
+}
+#begin:is(:hover,:focus-visible)::after{opacity:.23}
+#festival #hands button:enabled:is(:hover,:focus-visible){
+  filter:drop-shadow(0 0 .65em #ffe153df);
+  color:#fff;
+}
+#hands button:enabled:is(:hover,:focus-visible)::before{
+  content:"";
+  position:absolute;
+  inset:.32em;
+  border-radius:50%;
+  background:linear-gradient(transparent 48%,#310e38a6 68%,#310e3873 100%);
+  pointer-events:none;
+}
+#festival #hands button[aria-pressed=true]:focus-visible{
+  outline-color:var(--aqua);
+}
+#festival #drum:not(.hit):not(.now):enabled:is(:hover,:focus-visible){
+  filter:drop-shadow(0 0 .35em #ffcf73a6);
+  color:#fff;
+}

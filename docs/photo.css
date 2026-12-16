@@ -1,0 +1,70 @@
+#ypDialog{--yp-gold:#ffe19b;--yp-aqua:#85fff1;--yp-border:#9c98c054;color:#fff8ea;background:radial-gradient(ellipse at 10% 3%,#442652 0,transparent 52%),linear-gradient(135deg,#1d1e47,#10152c 72%);width:min(936px,94vw);max-width:none;max-height:94dvh;position:fixed;inset:0;padding:0;border-radius:23px;border:1px solid #ffdd8aad;box-shadow:0 22px 86px #020419c7,inset 0 0 0 4px #15162b;margin:auto;overflow:auto;overscroll-behavior:contain;line-height:1.6;font:600 15px/1.6 "Yu Gothic UI",Meiryo,sans-serif;text-align:left;letter-spacing:.015em;scrollbar-width:thin;color-scheme:dark}
+#ypDialog:not([open]),#ypDialog [hidden]{display:none!important}
+#ypDialog::backdrop{background:#04081de0;backdrop-filter:blur(8px)}
+#ypDialog *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#ypDialog h2,#ypDialog h3,#ypDialog p{margin:0;padding:0;text-shadow:none;line-height:1.6}
+#ypDialog h2{font-size:clamp(18px,3vw,24px);font-weight:900;color:var(--yp-gold);letter-spacing:.07em}
+#ypDialog h2:before{content:"✦";color:#ff92ae;margin-right:.55em}
+#ypDialog h3{font-weight:900;color:var(--yp-gold);font-size:1.1em;margin-bottom:5px}
+#ypDialog p{font-size:14px;color:#e4e5fb}
+#ypDialog .ypHead{padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#161735f7;border-bottom:1px solid var(--yp-border);z-index:2}
+#ypDialog button,#ypDialog a{appearance:none;font:800 15px/1.35 "Yu Gothic UI",Meiryo,sans-serif;background:#35315c;border:1px solid #aaa9ce85;color:#f9f7ff;border-radius:14px;min-height:45px;padding:8px 12px;text-decoration:none;text-align:center;text-shadow:none;letter-spacing:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;margin:0;touch-action:manipulation;transition:filter .18s}
+#ypDialog :is(button,a,input,textarea,canvas):focus-visible{outline:3px solid var(--yp-aqua);outline-offset:3px}
+#ypDialog :is(button,a):not(:disabled):hover{filter:brightness(1.17)}
+#ypDialog :is(button:disabled,[aria-disabled=true]){cursor:default;opacity:.44;pointer-events:none}
+#ypDialog button[aria-pressed=true]{background:#134552;color:#9efff3;border-color:var(--yp-aqua);box-shadow:inset 0 0 0 1px #75e4df80}
+#ypDialog #ypClose{border-radius:50%;width:44px;min-height:44px;font-size:26px;font-weight:400;padding:0}
+#ypDialog .ypLayout{display:grid;grid-template-columns:1.17fr 1fr;gap:clamp(16px,3vw,32px);align-items:center;padding:24px 28px}
+#ypDialog .ypControls{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#ypDialog .ypSlots,#ypDialog .ypThemes,#ypDialog .ypRow{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#ypDialog .ypRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ypDialog .ypRow:has(>button[hidden]){grid-template-columns:1fr}
+#ypDialog .ypRow:has(>button:first-child[hidden]){display:none}
+#ypDialog .ypThemes button{font-size:14px;padding:7px 2px}
+#ypDialog .ypSlots button{font-size:14px;padding:5px 5px 8px;gap:6px;flex-direction:column}
+#ypDialog .ypSlots span{display:grid;place-items:center;aspect-ratio:1;width:100%;position:relative;border-radius:10px;overflow:hidden;background:#090b21b8}
+#ypDialog .ypSlots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ypDialog .ypSlots i{font:400 26px/1 sans-serif}
+#ypDialog .ypHot{color:#341225;border-color:#ffe7a4;background:linear-gradient(165deg,#fff4b9,#ffbf62);box-shadow:0 3px #9d562a,0 8px 20px #160d3360;font-size:17px;font-weight:950;letter-spacing:.06em;min-height:51px}
+#ypDialog .ypNote{font-size:13px;color:#c6c4df}
+#ypDialog #ypHint,#ypDialog #ypUnlock{color:#feb8cf;font-size:14px}
+#ypDialog .ypView{width:min(100%,56dvh);margin:auto}
+#ypDialog .ypCrop{width:100%;position:relative;isolation:isolate;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse,#5d426e,#191831);border:1px solid #d4abc08c;box-shadow:0 10px 30px #0c091e55}
+#ypDialog .ypCrop:after{content:"";position:absolute;pointer-events:none;inset:1%;border:2px dashed #fff3c2d9;border-radius:50%;box-shadow:0 0 0 90px #04092370}
+#ypDialog .ypCrop:focus-within{outline:2px solid #80fff2}
+#ypDialog #ypCanvas{width:100%;aspect-ratio:1;height:auto;display:block;touch-action:none;cursor:grab}
+#ypDialog #ypCanvas:active{cursor:grabbing}
+#ypDialog #ypFirst{background:transparent;width:100%;height:100%;inset:0;position:absolute;flex-direction:column;gap:10px;border:0;color:var(--yp-gold);font-size:18px}
+#ypDialog #ypFirst small{color:#efdffb;font-size:13px}
+#ypDialog #ypZoomBar{display:flex;align-items:center;gap:.55em;margin-top:12px;white-space:nowrap;font-size:14px}
+#ypDialog #ypZoom{flex:1;min-width:24px;accent-color:var(--yp-aqua);height:42px;margin:0}
+#ypDialog #ypReset{font-size:14px;padding:6px 10px}
+#ypDialog .ypCheck{display:flex;align-items:center;gap:9px;min-height:43px;cursor:pointer}
+#ypDialog #ypName{width:22px;height:22px;accent-color:#fe749b;margin:0}
+#ypDialog .ypOutput{display:flex;justify-content:center;min-height:12px}
+#ypDialog #ypCard{max-width:100%;width:auto;max-height:69dvh;height:auto;border-radius:14px;box-shadow:0 16px 34px #08081d80;object-fit:contain;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#ypDialog #ypPost{display:block;width:100%;resize:vertical;background:#121533;color:white;padding:10px;font-size:15px;border:1px solid #a9abd8;border-radius:8px;user-select:text}
+#ypDialog #ypMsg:not(:empty){background:#331932;color:var(--yp-gold);border-top:1px solid #ffdd8a80;padding:11px 20px;text-align:center;position:sticky;bottom:0;z-index:3}
+@media(max-width:680px){
+ #ypDialog{width:min(95vw,475px);max-height:96dvh;border-radius:17px}
+ #ypDialog .ypHead{padding:6px 13px}
+ #ypDialog .ypLayout{grid-template-columns:1fr;gap:12px;padding:13px 15px 18px}
+ #ypDialog .ypView{width:min(90%,33dvh);min-width:170px}
+ #ypDialog .ypControls{gap:9px}
+ #ypDialog #ypCard{max-height:40dvh}
+ #ypDialog #ypFirst{font-size:16px;gap:5px}
+ #ypDialog #ypFirst small{font-size:12px}
+ #ypDialog .ypThemes button{font-size:13px}
+ #ypDialog .ypSlots span{max-width:55px}
+ #ypDialog .ypSlots button{font-size:13px;padding:4px 4px 6px;gap:4px}
+ #ypDialog #ypZoomBar{margin-top:6px;gap:.25em;font-size:12px}
+ #ypDialog #ypReset{padding-inline:7px;font-size:12px}
+ #ypDialog .ypNote{font-size:12px}
+ #ypDialog .ypRow button{font-size:14px;padding-inline:5px}
+}
+@media(min-width:681px) and (max-height:600px){
+ #ypDialog .ypLayout{grid-template-columns:1fr 1.3fr;gap:17px;padding:12px 16px;align-items:start}
+ #ypDialog .ypView,#ypDialog .ypOutput{position:sticky;top:76px}
+ #ypDialog .ypControls{gap:9px}
+ #ypDialog .ypSlots span{max-width:53px}
+}
