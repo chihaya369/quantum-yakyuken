@@ -43,7 +43,7 @@ text('origin',info.source+'　'+info.shots+'件の保存済み測定結果から
 if(!info.hardware && $('hardwarePlan') && $('guidePlan')){
  const accessNote='現在、制作環境から量子コンピュータの実機に接続できず、原因はまだ分かっていません。接続できたら、同じ回路を実機で動かし、測定結果を確認してから本戦のデータを切り替える予定です。';
  text('accessNote',accessNote);
- text('guidePlan','本戦は現在、blueqatのシミュレーション結果を使っています。'+accessNote);
+ text('guidePlan','本戦には、blueqatで事前にシミュレーションした結果を使っています。'+accessNote);
  show('hardwarePlan',true);
  show('guidePlan',true);
 }
