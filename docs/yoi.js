@@ -39,24 +39,26 @@ for(let i=0;i<15;i++){
  flake.style.cssText='left:'+((i*37)%114-5)+'%;animation-duration:'+(8+i%5*1.4)+'s;animation-delay:-'+(i*4.38)+'s;font-size:'+(10+(i*7)%10)+'px';
  $('petals').append(flake)
 }
-text('origin',info.source+'　'+info.shots+'件の保存済み測定結果から'+info.count+'組を使用。プレイ中に量子計算の実行や課金はありません。');
-if(!info.hardware && $('hardwarePlan') && $('guidePlan')){
- const accessNote='現在、制作環境から量子コンピュータの実機に接続できず、原因はまだ分かっていません。接続できたら、同じ回路を実機で動かし、測定結果を確認してから本戦のデータを切り替える予定です。';
- text('accessNote',accessNote);
- text('guidePlan','本戦には、blueqatで事前にシミュレーションした結果を使っています。'+accessNote);
- show('hardwarePlan',true);
- show('guidePlan',true);
-}
-const perfect=!info.hardware&&info.matches===info.count;
+const measuredAt=new Date(info.measuredAt).toLocaleString('ja-JP',{
+ timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+})+' JST';
+const rate=info.comparable?(100*info.matchRate).toFixed(1)+'%':'判定なし';
+const storedData='保存済みのペアを端末でシャッフルします。プレイ中に量子計算の実行や課金はありません。';
+text('guidePlan',info.hardware?'本戦では、blueqatを通じて東京の量子コンピュータ「'+info.source+'」で事前に測定したデータを使います。':'本戦では、blueqatのシミュレーション結果を使います。');
+text('origin',measuredAt+' の測定'+info.shots+'回から'+info.count+'組を採用。'+storedData);
 const pairCount=info.qubits/2;
-const basisStory='ベル状態（Φ⁺）の両側をZ基底で測ると、理想的には各ペアの結果は00か11です。';
+const invalidBits='1'.repeat(pairCount);
+const basisStory='もつれた２つの量子ビット（ベル状態 Φ⁺）を同じ向き（Z基底）で測ると、理想的には両方とも０か、両方とも１になります。';
 const recordURL=$('mainRun');
-recordURL.hidden=info.hardware||!/^sim_[a-z0-9_]+$/.test(info.runId);
+recordURL.hidden=!(info.hardware?/^hw_[a-z0-9_]+$/:/^sim_[a-z0-9_]+$/).test(info.runId);
 if(!recordURL.hidden)recordURL.href='https://mcp.blueqat.app/runs/'+encodeURIComponent(info.runId);
-text('hintHelp',perfect?'今のデータでは両方が同じなので、隠し手がグーならパーで勝てます。':'相手の手と隠し手が異なることもあります。');
+text('hintHelp',info.comparable?'両方の手が出た'+info.comparable+'組のうち、'+info.matches+'組（'+rate+'）で一致しました。'+(info.unknown?'「判定なし」のときも相手の手で勝負します。':''):'今回はすべて判定なしです。');
 text('blueOrigin',info.source+'　／　'+info.qubits+'量子ビット');
-text('blueStory',(info.hardware?'実機でベルペアを'+pairCount+'組作る回路の測定結果を使います。':'blueqatで事前に、ベルペアを'+pairCount+'組作る回路をシミュレーションしました。')+basisStory+'片側ずつ数字を集めて、相手の手と隠し手に変えます。');
-text('blueStats',info.shots+'回の測定から'+info.count+'組を採用。うち'+info.matches+'組で両方の手が一致しました。保存済みの結果を端末で混ぜるので、プレイ中に計算サービスへの通信や課金はありません。');
+text('blueStory',(info.hardware?'実機でベルペアを'+pairCount+'組作り、事前に測定しました。':'ベルペアを'+pairCount+'組作る回路をシミュレーションしました。')+'各ペアから１桁ずつ集めて相手の手を、残りの数字で隠し手を決めます。'+(info.qubits===4?'00はグー、01はチョキ、10はパーです。':''));
+text('blueStats',info.shots+'回の測定から、相手側が「'+invalidBits+'」の'+(info.shots-info.count)+'組を除き、'+info.count+'組を採用。'+storedData);
+text('matchRate','隠し手と相手の一致率　'+rate);
+text('matchCounts','両方の手が出た'+info.comparable+'組のうち、一致は'+info.matches+'組、不一致は'+(info.comparable-info.matches)+'組。'+(info.unknown?'隠し手が「'+invalidBits+'」の'+info.unknown+'組は判定なし。勝負には使い、一致率の計算からは除いています。':''));
+text('measuredAt','本戦の測定日時　'+measuredAt);
 let wasPlaying=false;
 function bgAlert(){
  const audible=settings.volume&&!settings.muted;
@@ -147,31 +149,32 @@ function sheet(id,title){
 $('guide').onclick=()=>sheet('guidePanel','遊び方と設定');
 // A lesson uses only examples until the player spends a peek. Never draw a fresh game card here.
 let lessonIndex=0;
-const lessonExamples=[];
-for(let i=0;i<info.count&&lessonExamples.length<3;i++){
- const example=Q.example(i);
- if(example.twin!==null&&!lessonExamples.some(pair=>pair.twin===example.twin))lessonExamples.push(example)
+// Three matches, a mismatch, and a no-hint case, all from the stored histogram.
+const examples=[];
+for(let i=0;i<info.count;i++){
+ const pair=Q.example(i);
+ const slot=pair.twin===null?4:pair.hand===pair.twin?pair.hand:3;
+ examples[slot]??=pair
 }
-if(!lessonExamples.length)lessonExamples.push(Q.example(0));
+const lessonExamples=examples.filter(Boolean);
 function explainPeek(){
  const live=peeked, row=live?card:lessonExamples[lessonIndex];
- const known=!live||perfect;
  text('lessonMode',live?'第'+(history.length+1)+'番の透視':'練習用の例');
  text('lessonSource',info.source);
- text('lessonWhy',basisStory+(perfect?'':'今回はそろわない場合もあります。')+'「透視」で見るのは、事前に保存したペアの片側です。人の心や未来の手を読み取ることはできません。');
+ text('lessonWhy',basisStory+'「透視」で見るのは事前に測ったペアの片側です。'+(info.hardware?'実機では数字がそろわないこともあります。':''));
  function line(id,bits,move,visible){
    const chars=visible?bits:'?'.repeat(bits.length);
    $(id).innerHTML=[...chars].map(n=>'<i>'+n+'</i>').join('');
-   $(id+'Hand').innerHTML=!visible?'？':move===null?'不明':icon(symbols[move])+moves[move]
+   $(id+'Hand').innerHTML=!visible?'？':move===null?'判定なし':icon(symbols[move])+moves[move]
  }
  line('lessonTwin',row.b,row.twin,true);
- line('lessonFoe',row.a,row.hand,known);
+ line('lessonFoe',row.a,row.hand,!live);
  const value=parseInt(row.b,2);
  const weights=Array.from(row.b,(_,i)=>2**(row.b.length-i-1)),parts=weights.filter((_,i)=>row.b[i]==='1');
  text('lessonWeights','二進数では、左から順に'+weights.join('、')+'の位です。１が立っている位だけを足します。「'+row.b+'」なら'+(parts.length>1?parts.join(' ＋ ')+' ＝ '+value:parts.length?value+'の位だけで、'+value:'１がないので０')+'です。');
- text('lessonMath',row.twin===null?'隠し手がすべて１なら判定なしです。':'二進数の「'+row.b+'」は十進数で'+value+'。３で割った余りは'+row.twin+'なので、'+moves[row.twin]+'です。');
- text('lessonWin',!known?'相手の手は勝負の後に確認しよう。':(row.hand===row.twin?'相手も':'相手は')+moves[row.hand]+'。'+moves[(row.hand+2)%3]+'で一本！');
- text('lessonNote','両方とも、３で割った余りが０ならグー、１ならチョキ、２ならパー。'+(live?'透視で見たのは、先に決まっていたペアの片側です。':'本番の手はまだ秘密です。例を見るだけなら、透視の回数は減りません。'));
+ text('lessonMath',row.twin===null?'隠し手が「'+row.b+'」なら判定なし。相手の手はそのまま使います。':'二進数の「'+row.b+'」は十進数で'+value+'。３で割った余りは'+row.twin+'なので、'+moves[row.twin]+'です。');
+ text('lessonWin',live?'相手の手は勝負の後に確認しよう。':(row.twin===null?'判定なし。':row.hand===row.twin?'一致！':'不一致。')+'相手は'+moves[row.hand]+'。'+moves[(row.hand+2)%3]+'で一本！');
+ text('lessonNote',live?'両方の手が出たときの一致率は'+rate+'。勝敗は相手の手で決まります。':'これは練習用の例です。本番の手や透視の残り回数は変わりません。');
  show('exampleNext',!live&&lessonExamples.length>1);
  $('lessonExtra').open=false;$('lessonBinary').open=false;
 }
@@ -187,14 +190,14 @@ $('wipe').onclick=()=>ask('消去する','この版の名札・番付・手帳�
 });
 $('sim').onclick=()=>{
  const last=scene==='game'?history.at(-1):null;
- const pair=last||Q.example(0);
+ const pair=last||lessonExamples[0];
  text('blueCase',last?'直前の一番':'ペアの例');
  for(const [k,b,h] of [['A',pair.a,pair.hand],['B',pair.b,pair.twin]]){
    text('blueBits'+k,b);
    $('blue'+k).innerHTML=h==null?'判定なし':icon(symbols[h])+moves[h]
  }
- text('blueMatch','あなたが手を選ぶ前にペアを引きます。'+(perfect?'このデータでは必ず同じ手。隠し手が'+moves[pair.twin]+'なら、'+moves[(pair.twin+2)%3]+'を出せば一本！':'隠し手が相手と一致しない場合もあります。勝負は相手の手で決まります。'));
- show('blueLearn',mode!=='sing');sheet('bluePanel','blueqatで計算したデータ')
+ text('blueMatch',(pair.twin===null?'隠し手は判定なしです。':pair.hand===pair.twin?'このペアは両方とも'+moves[pair.hand]+'です。':'このペアは手がそろいませんでした。')+'ペアはあなたが手を選ぶ前に決まり、勝敗には相手の手を使います。');
+ show('blueLearn',mode!=='sing');sheet('bluePanel',info.hardware?'blueqatで取得した実機データ':'blueqatのシミュレーション')
 };
 $('study').onclick=$('proof').onclick=()=>{A.stopForeground();Learn.open(scene==='game'?history:[])};
 $('blueLearn').onclick=()=>{$('sheet').close();A.stopForeground();Learn.open(scene==='game'?history:[],'log')};
@@ -323,18 +326,19 @@ function selection(){
 }
 function peekCount(){
  $('peek').disabled=peeked||!peeks||locked;
- text('hint',peeked?'隠し手は '+(moves[card.twin]||'不明'):peeks?'もつれ透視 '+peeks+'回':'なでて透視＋1');
+ text('hint',peeked?'隠し手は '+(moves[card.twin]||'判定なし'):peeks?'もつれ透視 '+peeks+'回':'なでて透視＋1');
  text('petBonus',!pats&&peeks?'3回で透視＋1':'透視 残り'+peeks+'回');
  $('pet').setAttribute('aria-label','なでなで。あと'+(3-pats%3)+'回で透視が１回増えます。残り'+peeks+'回')
 }
 function hint(){
  peekCount();
- text('whyLabel',peeked?'なぜ分かる？':'透視のしくみ');
- if(peeked)text('note',!perfect||card.twin===null?'測定結果は答え合わせで確認':'相手も'+moves[card.twin]+'。'+moves[(card.twin+2)%3]+'で一本！');
- else if(perfect&&history.at(-1)?.grade===2){
-   const prefix=card.b.slice(0,-1);const possible=[0,1].filter(v=>(prefix+v).includes('0')).map(v=>parseInt(prefix+v,2)%3);
-   const excluded=[0,1,2].filter(n=>!possible.includes(n));
-   text('note','極の先読み　'+(possible.length===1?'相手は'+moves[possible[0]]:'相手は'+moves[excluded[0]]+'以外'))
+ text('whyLabel',peeked?'透視の解説':'透視のしくみ');
+ if(peeked)text('note',card.twin===null?'今回は勘で勝負！':'全体の一致率 '+rate);
+ else if(history.at(-1)?.grade===2){
+   // A drum bonus reveals all but the last hidden bit, never the opponent.
+   const prefix=card.b.slice(0,-1);
+   const possible=[0,1].map(v=>{const bits=prefix+v;return bits.includes('0')?moves[parseInt(bits,2)%3]:'判定なし'});
+   text('note','極！ 隠し手は'+possible.join('か'))
  }
 }
 $('peek').onclick=()=>{
@@ -452,7 +456,7 @@ function judge(){
    else detail=(r>0?shorts[op]:'あなた')+'の'+gear[loser][r>0?wins-1:2-left()]+'が外れた！'
  }
  text('detail',detail);
- text('proof','隠し手は '+(moves[card.twin]||'不明')+'　答え合わせ ›');
+ text('proof','隠し手は '+(moves[card.twin]||'判定なし')+'　答え合わせ ›');
  text('next',done?'もう一戦！':r?'次の勝負 ▶':'あいこで ▶');
  show('snap',done);show('shareResult',done);show('endOpts',done);show('retry',done&&r<0&&!revived);
  if(done){

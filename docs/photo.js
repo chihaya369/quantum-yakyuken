@@ -199,7 +199,7 @@
     q('Unlock').textContent=data.hearts>=3?'♥ ♥ ♥　猫耳の飾り枠を獲得！':'なでなででハートを3個集めると、猫耳の飾り枠が使えます。';
     all('[data-frame]')[3].disabled=data.hearts<3;
     const vs=(data.revived?'復活戦　':'')+number(data.wins)+'勝 '+number(data.losses)+'敗 '+number(data.draws)+'分';
-    copyText='量子もつれで野球拳、最後はふたりで記念撮影📸\n'+data.opponent+'とよよいの、よい！\n'+vs+'　'+number(data.score)+'点（'+(data.hardware?'実機データ':'量子シミュレーション')+'）\n#量子もつれ野球拳';
+    copyText='量子もつれで野球拳、最後はふたりで記念撮影📸\n'+data.opponent+'とよよいの、よい！\n'+vs+'　'+number(data.score)+'点（'+(data.hardware?'量子コンピュータの実測データ':'量子シミュレーション')+'）\n#量子もつれ野球拳';
     q('Post').value=copyText;tell('写真を仕上げています…');
     try{
       const loaded=await Promise.all([img(data.me),img(data.foe),img(window.asset('art/hanabi.webp')).catch(()=>null)]);

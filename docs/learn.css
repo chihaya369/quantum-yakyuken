@@ -58,6 +58,8 @@
 #yoiLearn :is(.ql-buttons,.ql-tabs,.ql-counts)>*{flex:1;padding:.55em .35em}
 #yoiLearn .ql-counts>div{border-radius:12px;background:#2d3657;text-align:center}
 #yoiLearn .ql-counts strong,#yoiLearn [data-test] strong{font-size:1.35em;display:block;line-height:1.45;color:var(--gold)}
+#yoiLearn .ql-rate{display:flex;align-items:center;justify-content:center;gap:1em;padding:.75em .4em;margin:.65em 0;background:#72f4f212;border-radius:12px}
+#yoiLearn .ql-rate strong{font-size:1.65em;color:var(--teal);font-variant-numeric:tabular-nums}
 #yoiLearn [data-test]{flex-direction:column;gap:0}
 #yoiLearn [data-test] small{color:inherit}
 #yoiLearn .ql-gold{color:var(--gold)}
@@ -81,7 +83,9 @@
 #yoiLearn label{display:flex;justify-content:space-between;align-items:center;min-height:2em}
 #yoiLearn output{font-weight:850;color:var(--gold)}
 #yoiLearn input[type=range]{display:block;appearance:auto;width:100%;height:40px;touch-action:none;accent-color:var(--teal);cursor:pointer;margin:0;border:none}
-#yoiLearn #ql-circuit a{color:var(--teal);margin-bottom:.8em}
+#yoiLearn .ql-run{margin:.65em 0;padding:.8em;background:#0c112b80;border:1px solid var(--line);border-radius:14px}
+#yoiLearn .ql-run b{color:var(--gold)}
+#yoiLearn .ql-run a{color:var(--teal);flex-basis:13em}
 @media(max-width:660px){
  #yoiLearn{max-height:96dvh;border-radius:17px}
  #yoiLearn .ql-header{padding:12px 14px 8px;gap:8px}
@@ -107,6 +111,10 @@
  #yoiLearn #ql-close{font-size:12px;padding:.5em .7em}
  #yoiLearn #ql-close span{display:none}
  #yoiLearn nav button{font-size:13px}
+ #yoiLearn .ql-pair strong{font-size:1.1em}
+ #yoiLearn .ql-rate{gap:.6em}
+ #yoiLearn .ql-rate strong{font-size:1.4em}
+ #yoiLearn .ql-run a{flex-basis:100%}
 }
 @media(max-height:460px){
  #yoiLearn{max-height:96dvh}

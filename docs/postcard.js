@@ -87,7 +87,7 @@
     function footer(){
       const credit='ゲーム制作　電脳ちはや神社';
       const id=!stats&&!invite?'✦   '+credit+'   ✦':
-        (invite?'宵の華':data.hardware?'実機データ':'量子シミュレーション')+' ／ '+credit;
+        (data.hardware?'量子コンピュータ実測データ':invite?'宵の華':'量子シミュレーション')+' ／ '+credit;
       const y=H-(story?78:wide?50:56);
       if(stats&&data.code){
         const cy=wide?y-4:y-9;

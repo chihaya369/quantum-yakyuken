@@ -56,10 +56,13 @@ function caption(d,type,stats){
    return '量子もつれ野球拳、今夜の推しは'+a+'！\n「'+line+'」\n'+quip[d.op]+'\n'+hash
   }
   if(type===1){
-   const source=d.hardware?'量子コンピュータの実機で測ったデータで勝負！':'blueqatで'+window.Quantum.info.qubits+'量子ビットをシミュレーション。';
-   return '量子もつれで相手の手を読めるか、野球拳で試してみよう👀\n'+source+'\nペアの片側から相手の手を、もう片側からヒントを作る仕掛けです。\n'+hash
+   const q=window.Quantum.info;
+   const source=d.hardware?'東京の量子コンピュータ実機「'+q.source+'」で測ったデータをblueqat経由で取得。':'blueqatで'+q.qubits+'量子ビットをシミュレーション。';
+   const hint=d.hardware&&q.comparable?'相手と隠し手、両方の手が出た'+q.comparable+'組のうち'+q.matches+'組が一致！':'ペアの片側から相手の手を、もう片側からヒントを作る仕掛けです。';
+   return '量子もつれで相手の手を読めるか、野球拳で試してみよう👀\n'+source+'\n'+hint+'\n'+hash
   }
-  return (d.kind==='invite'?'量子もつれの使い道、まさかの野球拳🤣\n相手の手が読める「もつれ透視」。\nなでなで3回で1回分チャージ！\nよよいの、よい！✊✌️✋':'量子もつれで野球拳！？🏮\n'+a+'とよよいの、よい！ 勝負のあとは記念に一枚📸')+'\n'+hash
+  const intro=d.hardware?'本物の量子コンピュータで、まさかの量子もつれ野球拳🤣\n相手の手は実測データから。隠し手を信じる？ 裏をかく？':'量子もつれの使い道、まさかの野球拳🤣\n「もつれ透視」で相手の手を読めるかな？';
+  return (d.kind==='invite'?intro+'\nなでなで3回で透視を1回チャージ！\nよよいの、よい！✊✌️✋':'量子もつれで野球拳！？🏮\n'+a+'とよよいの、よい！ 勝負のあとは記念に一枚📸')+'\n'+hash
  }
  const tally=d.wins+'勝'+d.losses+'敗'+d.draws+'分',score=num(d.score)+'点',win=d.wins===3;
  if(type===2)return '📣 量子もつれ野球拳からの挑戦状！\n'+(win?a+'に勝って、'+score+'以上を出せる？':a+'に負けた…！ 代わりに三本取ってくれる人、求む！')+'\n'+challengeCode(d)+'\nタイトルの「シェア」でコードを入力してね。\n'+hash;
@@ -67,9 +70,9 @@ function caption(d,type,stats){
   const log=d.history.slice(-10).map(r=>r.result===1?'🟢':r.result===0?'⚪':'🔴').join('');
   return '量子もつれ野球拳 vs '+a+'🥁\n'+(d.revived?'復活戦　':'')+tally+' ／ '+score+'\n'+(d.history.length>10?'直近10番 ':'')+log+'\nなでなで '+num(d.pats)+'回・透視 '+num(d.peeks)+'回・太鼓「極」 '+num(d.perfects)+'回\n'+hash
  }
- const hook=win?(d.revived?'一度負けても、ここから逆転！':d.peeks?'「もつれ透視」で手の内、見えちゃった👀':'もつれ透視を使わずに三本取った！🎉'):(d.peeks?'透視まで使ったのに負けるって、どういうこと🤣':'次はなでなでで透視を増やしてリベンジだ！');
+ const hook=win?(d.revived?'一度負けても、ここから逆転！':d.peeks?'「もつれ透視」を使って三本取った！👀':'もつれ透視を使わずに三本取った！🎉'):(d.peeks?'透視まで使ったのに負けるって、どういうこと🤣':'次はなでなでで透視を増やしてリベンジだ！');
  const drum=d.perfects?'　太鼓「極」'+num(d.perfects)+'回🥁':'';
- return '量子もつれ野球拳で'+a+(win?'に勝った！':'に負けた…！')+'\n'+hook+'\n'+(d.revived?'復活戦　':'')+tally+' ／ '+score+drum+'\n'+hash
+ return '量子もつれ野球拳で'+a+(win?'に勝った！':'に負けた…！')+'\n'+(d.hardware?'相手の手は本物の量子コンピュータの測定結果から。\n':'')+hook+'\n'+(d.revived?'復活戦　':'')+tally+' ／ '+score+drum+'\n'+hash
 }
 const markup=`
 <header class="ssHeader">

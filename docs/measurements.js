@@ -1,37 +1,67 @@
-// Verified blueqat run. One fixed dataset for this release.
+// Pre-recorded blueqat hardware run. The browser never submits a job.
 window.measurements = {
-  "backend": "simulator",
-  "circuit": "bell4x2",
+  "backend": "hardware",
+  "machine": "OQC Toshiko Tokyo-1",
+  "qpuId": "qpu:jp:3:673b1ad43c",
+  "runId": "hw_20261217_f61dddb0a8dd00fb",
+  "verifyUrl": "https://mcp.blueqat.app/runs/hw_20261217_f61dddb0a8dd00fb",
+  "measuredAt": "2026-12-17T11:57:02.027839+00:00",
+  "circuit": "bell2x2",
   "bitOrder": [
     0,
     1,
     2,
-    3,
-    4,
-    5,
-    6,
-    7
+    3
   ],
-  "machine": "blueqat シミュレーター",
-  "runId": "sim_20261215_8c423417d4d0f25a",
-  "measuredAt": "2026-12-15T23:46:46.283419+00:00",
   "shots": 256,
+  "request": {
+    "n_qubits": 4,
+    "gates": [
+      {
+        "gate": "h",
+        "qubits": [
+          0
+        ]
+      },
+      {
+        "gate": "cx",
+        "qubits": [
+          0,
+          1
+        ]
+      },
+      {
+        "gate": "h",
+        "qubits": [
+          2
+        ]
+      },
+      {
+        "gate": "cx",
+        "qubits": [
+          2,
+          3
+        ]
+      }
+    ],
+    "shots": 256
+  },
   "counts": {
-    "10001000": 19,
-    "10011001": 23,
-    "10101010": 15,
-    "10111011": 16,
-    "11001100": 23,
-    "11011101": 17,
-    "11101110": 13,
-    "11111111": 13,
-    "01110111": 17,
-    "00110011": 19,
-    "01000100": 9,
-    "01010101": 17,
-    "00000000": 15,
-    "01100110": 15,
-    "00010001": 16,
-    "00100010": 9
+    "1000": 11,
+    "1001": 12,
+    "1010": 4,
+    "1011": 19,
+    "1100": 39,
+    "1101": 7,
+    "1110": 8,
+    "1111": 47,
+    "0000": 34,
+    "0001": 13,
+    "0010": 5,
+    "0011": 39,
+    "0100": 6,
+    "0101": 2,
+    "0110": 1,
+    "0111": 9
   }
 };

@@ -78,20 +78,82 @@ checkFile('music/0-rare.mp3');
 assert(!fs.readFileSync(path.join(dist,'music/0-rare.mp3')).equals(fs.readFileSync(path.join(dist,'music/0-full.mp3'))));
 console.log('Asset references OK:',lineCount,'voices,',env.LINES.length,'characters');
 const q=env.Quantum;
-const count=[0,0,0];
-for(let i=0;i<q.info.count;i++){const r=q.draw();assert.equal(r.hand,r.twin);count[r.hand]++}
-assert.deepEqual(count,[85,81,77]);assert.equal(q.info.shots,256);
+const mainId='hw_20261217_f61dddb0a8dd00fb',qpu='qpu:jp:3:673b1ad43c';
+const info=q.info;
+assert.equal(info.hardware,true);assert.equal(info.runId,mainId);
+assert.equal(env.measurements.qpuId,qpu);assert.equal(info.qubits,4);
+assert.deepEqual([...env.measurements.bitOrder],[0,1,2,3]);
+assert.deepEqual([info.shots,info.count,info.unknown,info.comparable,info.matches,info.matchRate],
+  [256,178,18,160,112,.7]);
+assert.deepEqual([...info.totals],[55,54,69]);
+// A full draw and a refill must both preserve the joint distribution, even for 11 hints.
+for(let deck=0;deck<2;deck++){
+  const pairs=Array.from({length:3},()=>[0,0,0,0]);
+  for(let i=0;i<info.count;i++){
+    const r=q.draw();
+    assert.equal(r.a,r.bits[0]+r.bits[2]);assert.equal(r.b,r.bits[1]+r.bits[3]);
+    assert.notEqual(r.a,'11');assert.equal(r.hand,parseInt(r.a,2));
+    assert.equal(r.twin,r.b==='11'?null:parseInt(r.b,2));
+    pairs[r.hand][r.twin??3]++;
+  }
+  assert.deepEqual(pairs,[[34,13,6,2],[5,39,1,9],[11,12,39,7]]);
+}
+function loadDeck(measurements){
+  const window={measurements};
+  vm.runInNewContext(read('quantum.js'),{window});
+  return window.Quantum;
+}
+for(const bad of [{shots:255},{bitOrder:[0,1,2,2]},{runId:'sim_20261217_f61dddb0a8dd00fb'},
+  {verifyUrl:'https://example.com/'+mainId},{counts:{'0000':256,'0011':-1}},
+  {counts:{'1111':256}},{counts:{'0000':255}}]){
+  assert.throws(()=>loadDeck({...env.measurements,...bad}),/測定データ/);
+}
+const noHints=loadDeck({...env.measurements,counts:{'0101':256}}).info;
+assert.deepEqual([noHints.count,noHints.unknown,noHints.comparable,noHints.matchRate],[256,256,0,null]);
+const simulated=loadDeck({backend:'simulator',circuit:'bell4x2',machine:'Test simulator',
+  runId:'sim_20261215_8c423417d4d0f25a',measuredAt:info.measuredAt,bitOrder:[0,1,2,3,4,5,6,7],
+  shots:4,counts:{'00000000':1,'00010001':1,'01000100':1,'11111111':1}});
+assert.equal(simulated.info.hardware,false);assert.equal(simulated.info.matches,3);
+assert.deepEqual([...simulated.info.totals],[1,1,1]);
 const B=env.BellLab;
 for(let i=0;i<16;i++)assert(B.local([0,1,2,3].map(n=>(i>>n)&1)).filter(Boolean).length<=3);
-assert.equal(B.results[0].wins,880);assert.equal(B.results[1].wins,699);
+const bellRuns=JSON.parse(fs.readFileSync(path.join(__dirname,'CHSH.json'),'utf8'));
+assert.deepEqual(JSON.parse(JSON.stringify(env.BellRuns)),bellRuns);
+assert.equal(bellRuns.length,6);
+assert.doesNotMatch(JSON.stringify([env.measurements,bellRuns]),/task_?id|[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/i);
+const [real,mix]=B.results;
+assert.deepEqual([real.wins,real.N,real.S],[816,1024,2.375]);
+assert(Math.abs(real.se-.10032961880555497)<1e-12);
+assert.deepEqual([mix.wins,mix.N,mix.S],[699,1024,1.4609375]);
+const hardwareIds=['66caa42cc5a549fa','3545224e6b501cb1','472af9240d7c4346','be84c98dfeca7672'];
+for(const [i,run] of bellRuns.entries()){
+  assert.equal(run.backend,i<4?'hardware':'simulator');
+  assert.equal(run.verify_url,'https://mcp.blueqat.app/runs/'+run.run_id);
+  assert(B.csv.includes(run.run_id));
+  if(i<4){
+    assert.equal(run.run_id,'hw_20261217_'+hardwareIds[i]);
+    assert.equal(run.qpu_id,qpu);assert.equal(real.rows[i].run,i);
+    assert.equal(real.rows[i].corr,[.6328125,.6640625,.5234375,-.5546875][i]);
+  }
+}
+assert.deepEqual(Array.from(mix.rows,r=>r.run),[4,4,5,5]);
+// Swapping settings, reusing one run twice, or dropping counts would invalidate S.
+function rejectBell(BellRuns){
+  const window={measurements:env.measurements,BellRuns};
+  assert.throws(()=>vm.runInNewContext(read('bell.js'),{window}),/CHSH:/);
+}
+const [first,second,...rest]=bellRuns;
+rejectBell([second,first,...rest]);
+rejectBell([first,first,...rest]);
+rejectBell([{...first,counts:{...first.counts,'00':106}},second,...rest]);
 assert(Math.abs(B.theory(45,1).p-(.5+Math.SQRT2/4))<1e-10);
 assert.equal(env.YoiScore(3,0,[{grade:2}],false),7900);
 assert.equal(env.YoiScore(3,3,[{grade:1},{grade:2}],true),6800);
 assert.equal(env.YoiScore(2,3,[{grade:1},{grade:0}],false),2100);
 console.log('Quantum deck, CHSH and scores OK');
-let foe=0,pulls=0;
+let foe=0,pulls=0,twin;
 const samples=Array.from({length:q.info.count},(_,i)=>q.example(i));
-env.Quantum={...q,draw(){pulls++;return samples.find(s=>s.hand===foe)}};
+env.Quantum={...q,draw(){pulls++;return samples.find(s=>s.hand===foe&&s.twin===(twin===undefined?foe:twin))}};
 Object.assign(env.YoiAudio,{
   play(){},stopAll(){},wake(){},menu(){},setVolume(){},fx(){},load(){},pause(){},stop(){},
   voice(...args){voice=args},music(i,k){song=k;return null}
@@ -115,7 +177,9 @@ for(const op of roster.keys()){
   const favorite=social.caption(invitation,2,false);
   assert(favorite.includes(roster[op]) && env.LINES[op].intro.some(line=>favorite.includes(line)));
   assert(social.caption(invitation,1,false).includes('シミュレーション'));
-  assert(social.caption({...invitation,hardware:true},1,false).includes('実機'));
+  const hwInvite={...invitation,hardware:true};
+  assert.match(social.caption(hwInvite,0,false),/本物の量子コンピュータ/);
+  assert.match(social.caption(hwInvite,1,false),/実機.*OQC Toshiko Tokyo-1[\s\S]*160組.*112組/);
 }
 // Each code has a valid checksum but the leading digit points outside the six-person roster.
 for(const code of ['YQ-00000-0','YQ-70000-9','YQ-90000-3'])assert.equal(social.readCode(code),null);
@@ -148,12 +212,17 @@ async function play(m,expected,diff=null){
   assert(['finish','reveal'].includes(game()));
 }
 (async()=>{
+  assert.equal($('mainRun').hidden,false);
+  assert.equal($('mainRun').href,'https://mcp.blueqat.app/runs/'+mainId);
+  assert.match($('simKind').textContent,/実機/);
   tap('shareGame');assert.equal(shareData.kind,'invite');assert(!shareData.photo&&!shareData.nick);
+  assert.equal(shareData.hardware,true);
   acceptChallenge({op:1,goal:7500});assert.equal($('opp1')['aria-pressed'],'true');
   tap('start');assert.equal($('pointTitle').textContent,'目標 7,500');
   for(let j=0;j<3;j++){if(j)tap('next');await play(2,j?'short':'full')}
   assert($('detail').textContent.includes('挑戦成功'));
   tap('shareResult');assert.equal(shareData.score,7500);assert.equal(shareData.op,1);
+  assert.equal(shareData.hardware,true);
   assert.equal(shareData.history.length,3);assert(shareData.history.every(r=>r.hand===0&&r.mine===2&&r.result===1));
   const message=social.caption({...shareData,nick:'PrivateName'},2,true);
   assert.equal(social.readCode(message).goal,7500);assert(!message.includes('PrivateName'));
@@ -257,7 +326,7 @@ async function play(m,expected,diff=null){
   assert(!$('peek').disabled);tap('peek');assert.equal($('hint').textContent,'隠し手は グー');
   console.log('Unlimited pet rewards, no double spend, empty refill, retry and rematch OK');
   tap('whyPeek');assert.equal($('lessonMode').textContent,'第2番の透視');
-  assert($('exampleNext').hidden);assert.equal($('lessonTwin').innerHTML,$('lessonFoe').innerHTML);
+  assert($('exampleNext').hidden);assertHiddenOpponent();
   await tick(30000);assert.equal(game(),'sing');tap('lessonClose');
   await tick(11000);assert.equal(game(),'reveal');
   for(foe=0;foe<3;foe++){
@@ -265,22 +334,45 @@ async function play(m,expected,diff=null){
     const prev=pulls, label=$('hint').textContent;
     tap('whyPeek');assert.equal($('lessonMode').textContent,'練習用の例');
     const seen=new Set();
-    for(let i=0;i<3;i++){seen.add($('lessonMath').textContent);tap('exampleNext')}
-    assert.equal(seen.size,3);tap('lessonClose');
+    for(let i=0;i<5;i++){
+      seen.add($('lessonFoe').innerHTML+'/'+$('lessonTwin').innerHTML);tap('exampleNext')
+    }
+    assert.equal(seen.size,5);tap('lessonClose');
     assert.equal(pulls,prev);assert.equal($('hint').textContent,label);
     tap('peek');tap('whyPeek');
-    const row=samples.find(r=>r.hand===foe);
+    const row=samples.find(r=>r.hand===foe&&r.twin===foe);
     assert($('lessonMath').textContent.includes(row.b));assert($('lessonMath').textContent.includes('余りは'+foe));
-    assert($('lessonWin').textContent.includes(['パー','グー','チョキ'][foe]+'で一本'));
+    assertHiddenOpponent();
     assert.equal(pulls,prev);
     tap('lessonClose');assert.equal($('petBonus').textContent,'透視 残り0回');
     assert(!$('hand'+foe).innerHTML.includes('kbd'));
     assert.equal($('hand'+foe)['aria-keyshortcuts'],String(foe+1));
   }
-  console.log('Peek lesson, keyboard legend, practice cards and all three live examples OK');
+  // Check every mismatched or missing hint. Revealing a hint must not change the CPU hand.
+  for(foe=0;foe<3;foe++)for(twin of [0,1,2,null]){
+    if(foe===twin)continue;
+    start(1);const before=pulls;
+    tap('peek');tap('whyPeek');assertHiddenOpponent();
+    const label=twin===null?'判定なし':['グー','チョキ','パー'][twin];
+    assert($('hint').textContent.includes(label));
+    assert($('lessonMath').textContent.includes(twin===null?label:'余りは'+twin));
+    tap('lessonClose');await play((foe+2)%3,'full');
+    const item=checkHistory(1);
+    assert.deepEqual([item.hand,item.twin,item.peeked,item.result],[foe,twin,true,1]);
+    tap('sim');assert($('blueB').innerHTML.includes(label));tap('close');
+    assert.equal(pulls,before);
+  }
+  twin=undefined;
+  console.log('Peek lesson, keyboard legend, practice cards, mismatches and missing hints OK');
   tap('home');tap('yes');
   await matchMatrix();
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+function assertHiddenOpponent(){
+  assert.equal($('lessonFoeHand').innerHTML,'？');
+  assert.equal($('lessonFoe').innerHTML,'<i>?</i><i>?</i>');
+  assert.doesNotMatch($('lessonWin').textContent,/グー|チョキ|パー|で一本/);
+}
 
 // Independent running count, art stage and score for each possible match configuration.
 async function matchMatrix(){

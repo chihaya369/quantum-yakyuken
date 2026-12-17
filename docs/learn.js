@@ -6,10 +6,14 @@
   const uri=(mime,data)=>'data:'+mime+';charset=utf-8,'+encodeURIComponent(data);
   const json=x=>uri('application/json',JSON.stringify(x,null,2));
   const date=x=>new Date(x).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false})+' 日本時間';
+  const proof=(id,name)=>/^(?:hw|sim)_[a-z0-9_]+$/.test(id)?
+    '<a href="https://mcp.blueqat.app/runs/'+encodeURIComponent(id)+'" target="_blank" rel="noopener noreferrer">blueqatで'+name+'の実行IDと日時を確認 ↗</a>':'';
+  const runIndices=t=>[...new Set(t.rows.map(r=>r.run))];
   const hand=i=>['グー','チョキ','パー'][i]||'判定なし';
   const gesture=i=>['✊','✌️','✋'][i]||'？';
   const label=i=>'<span aria-hidden="true">'+gesture(i)+'</span> '+hand(i);
-  const step=(s,k)=>esc(s)+' → '+parseInt(s,2)+(k===null?' → 対象外':' → 余り '+k+' → '+hand(k));
+  const step=(s,k)=>esc(s)+(k===null?' → 判定なし':' → '+parseInt(s,2)+' → 余り '+k+' → '+hand(k));
+  const comparison=r=>r.twin===null?'隠し手は判定なし':r.twin===r.hand?'隠し手と相手の手が一致':'隠し手と相手の手は不一致';
   const result=r=>r>0?'勝ち':r<0?'負け':'あいこ';
   const pct=p=>(100*p).toFixed(2)+'%', fix=s=>s.toFixed(3);
   const color=n=>n?'<b class="ql-blue">青</b>':'<b class="ql-red">赤</b>';
@@ -25,6 +29,7 @@
   function build(){
     const d=Q.info;
     const ones='1'.repeat(d.qubits/2),valid=parseInt(ones,2);
+    const rate=d.comparable?(100*d.matchRate).toFixed(1)+'%':'判定なし';
     dlg=document.createElement('dialog');
     dlg.id='yoiLearn';dlg.lang='ja';dlg.setAttribute('aria-labelledby','ql-heading');
     dlg.innerHTML=`
@@ -32,8 +37,8 @@
       <nav aria-label="量子の屋台"><button data-page="play">透視の練習</button><button data-page="log">答え合わせ</button><button data-page="bell">ベルの壁</button></nav>
       <div id="ql-scroll" tabindex="0" role="region" aria-label="屋台の内容">
       <section id="ql-play">
-        <h3>隠し手を見て、勝つ手を出そう</h3>
-        <p>今回のベル状態（Φ⁺）を両側ともZ基底で測ると、理想的には各ペアの結果は00か11です。${d.hardware||d.matches!==d.count?'この記録では、相手の手と「隠し手」が異なる場合もあります。':'左右で同じ数字が並ぶので、同じルールで手に変えると、相手の手と「隠し手」がそろいます。'}</p>
+        <h3>隠し手をヒントに、相手の手を読もう</h3>
+        <p>本戦と同じ測定データで練習します。隠し手が出たとき、相手と同じ手だった割合は <b class="ql-gold">${rate}</b>。違う手が出ることも、ヒントが出ないこともあります。</p>
         <div class="ql-stage"><div id="ql-duo"></div>
         <div id="ql-prompt" role="status"></div>
         <div id="ql-choices" class="ql-buttons">${[0,1,2].map(i=>'<button data-hand="'+i+'">'+label(i)+'</button>').join('')}</div>
@@ -42,10 +47,11 @@
         <p>本戦では、相手を３回なでるたびに透視が１回増えます。</p>
         <a href="https://blueqat.co.jp/" target="_blank" rel="noopener noreferrer">blueqat 公式サイト ↗</a>
         <details><summary>数字をじゃんけんの手に変える方法</summary>
-        <p>左から並んだ0と1を2進数として読み、3で割った余りで手を決めます。余り0はグー、1はチョキ、2はパー。${ones}を除くと0〜${valid-1}の${valid}通りが残り、各手に${valid/3}通りずつ割り当てられます。実際に出た回数は「答え合わせ」で見られます。</p>
+        <p>左から並んだ0と1を2進数として読み、3で割った余りで手を決めます。余り0はグー、1はチョキ、2はパー。${ones}を除くと0〜${valid-1}の${valid}通りが残ります。相手側が${ones}の組は使いません。隠し手だけが${ones}なら「判定なし」で勝負を続けます。</p>
         <p id="ql-math" class="ql-gold"></p></details>
         <details><summary>同じ手が出たら、もつれている証拠？</summary>
-        <p>同じ手がそろうだけなら、同じ数字を紙に書いて配っても再現できます。もつれの特徴が見えるのは、測る向きを変えて比べたとき。「ベルの壁」で試せます。</p><button data-go="bell">ベルの壁に挑戦</button></details>
+        <p>理想的なベル状態（Φ⁺）のペアを両方とも同じ向き（Z基底）で測ると、結果は00か11です。実機ではノイズなどの影響で01や10も出ます。</p>
+        <p>同じ手がそろうだけなら、同じ数字を紙に書いて配っても再現できます。測る向きを変えるとどうなるか、「ベルの壁」で比べてみましょう。</p><button data-go="bell">ベルの壁に挑戦</button></details>
       </section>
       <section id="ql-log" hidden>
         <h3 id="ql-logtitle">本戦の仕組み</h3>
@@ -53,20 +59,21 @@
         <p>手を選ぶ前に、保存した測定結果から相手の手と隠し手のペアを決めます。あなたは自由に手を選べます。ペアの順番は端末でシャッフルし、使い切るともう一度混ぜます。</p>
         <details id="ql-all"><summary>この試合を振り返る</summary><div id="ql-games"></div></details>
         <h4>本戦に使う ${d.qubits} 量子ビットの記録</h4>
-        <p>${esc(d.source)}　${d.shots}回中 ${d.count}組を採用。相手の手と隠し手は ${d.matches}組で一致しました。</p>
+        <p>${esc(d.source)} での測定${d.shots}回から、相手側が${ones}の${d.shots-d.count}組を除いた${d.count}組で遊びます。</p>
         <div class="ql-counts">${d.totals.map((v,i)=>'<div>'+label(i)+'<strong>'+v+' 回</strong></div>').join('')}</div>
-        <p class="ql-soft">相手側が${ones}の${d.shots-d.count}組を除きました。各手の出現回数にはばらつきがあります。プレイ中は保存した結果の順番を端末で混ぜています。</p>
+        <div class="ql-rate"><strong>${rate}</strong><div>隠し手と相手の手の一致率<br><small>${d.comparable}組中 ${d.matches}組が一致、${d.comparable-d.matches}組が不一致</small></div></div>
+        <p class="ql-soft">採用した${d.count}組のうち、隠し手が「判定なし」の${d.unknown}組は一致率の計算から除きました。この${d.unknown}組も相手の手は決まっているので勝負に使います。</p>
         <a href="https://blueqat.co.jp/" target="_blank" rel="noopener noreferrer">blueqat 公式サイト ↗</a>
         <details><summary>回路と集計データ</summary>
         <p>${esc(d.description)}</p><p class="ql-soft">${date(d.measuredAt)}<br>実行ID　<code>${esc(d.runId)}</code></p>
-        ${!d.hardware&&/^sim_[a-z0-9_]+$/.test(d.runId)?'<p><a href="https://mcp.blueqat.app/runs/'+encodeURIComponent(d.runId)+'" target="_blank" rel="noopener noreferrer">blueqatで本戦の実行IDと日時を確認 ↗</a></p>':''}
+        <p>${proof(d.runId,'本戦')}</p>
         <a download="Yakyuken-counts.json" href="${json(window.measurements)}">本戦の記録を保存（JSON）</a>
         ${table(['測定ビット列','回数'],Object.entries(d.raw).sort().map(([s,n])=>row(['<code>'+esc(s)+'</code>',n])).join(''))}</details>
         <button data-go="play">透視の練習へ</button>
       </section>
       <section id="ql-bell" hidden>
         <h3>協力して、勝率75%の壁を越えよう</h3>
-        <p class="ql-soft">CHSHゲーム　／　本戦とは別のシミュレーション</p>
+        <p class="ql-soft">CHSHゲーム　／　本戦とは別に測った実機の記録と、比較用のシミュレーション</p>
         <div class="ql-tabs"><button data-panel="plan">① 作戦</button><button data-panel="angle">② 角度</button><button data-panel="data">③ 記録</button></div>
         <section id="ql-plan">
           <p>ふたりに赤か青の提灯が1つずつ届きます。見えるのは自分の色だけ。相談できるのは色を見る前だけです。</p>
@@ -104,21 +111,22 @@
           <p>S = 2(cos θ + v sin θ)、勝率 = ½ + S/8。最適角は arctan v です。つまみで変わるのは理論値のみです。</p></details>
         </section>
         <section id="ql-data" hidden>
-          <p>blueqatで事前に計算したCHSHゲームの記録です。相棒の角度を±45°に固定し、４つの測定設定で各256組を集計しました。除外したデータはありません。</p>
+          <p>相棒の角度は±45°。4つの設定で各256組、合計1,024組すべてを集計しました。</p>
+          <div class="ql-buttons">${B.results.map((r,i)=>'<button data-test="'+i+'">'+(i?'古典混合':'ベル状態')+'<small>'+(i?'シミュレーション':'実機')+'</small><strong>'+pct(r.p)+'</strong><small>理論 '+pct(B.theory(45,1-i).p)+'</small></button>').join('')}</div>
           <p class="ql-soft" id="ql-resource"></p>
-          <div class="ql-buttons">${B.results.map((r,i)=>'<button data-test="'+i+'">'+(i?'古典混合':'ベル状態')+'<strong>'+pct(r.p)+'</strong><small>理論 '+pct(B.theory(45,1-i).p)+'</small></button>').join('')}</div>
           <p id="ql-stat" role="status"></p>
           <div id="ql-table"></div>
           <p class="ql-soft">赤＝0、青＝1。列はふたりの出力で、水色の太字が成功した回数です。</p>
           <p id="ql-fluct"></p>
-          <details><summary>1ショットを読み解く</summary><p>保存した各回路のビット列を、出現回数に応じて抽選します。補助ビットを除いた2つの出力を音に変換します。</p>
+          <details><summary>各回路から1ショットずつ読み解く</summary><p>保存したビット列を出現回数に応じて抽選し、ふたりの出力を音に変えます。古典混合では補助ビットを読み飛ばします。</p>
           <div id="ql-shot" aria-live="polite"></div><button id="ql-draw">もう一度引く</button></details>
           <details><summary>回路・実行ID・データの保存</summary><div id="ql-circuit"></div>
+          <p class="ql-soft">CSVとJSONには、ベル状態の実機測定4件と古典混合のシミュレーション2件の両方を収録しています。</p>
           <div class="ql-buttons"><a download="CHSH.csv" href="${uri('text/csv',B.csv)}">集計 CSV</a><a download="CHSH.json" href="${json(runs)}">全件 JSON</a></div></details>
           <details><summary>誤差と集計方法</summary><p id="ql-se"></p>
           <p>提灯の組を xy、出力を ab とすると、a ⊕ b = xy で成功。E = (n₀₀ + n₁₁ − n₀₁ − n₁₀) / N、S = E₀₀ + E₀₁ + E₁₀ − E₁₁。局所戦略では |S| ≤ 2、量子論の上限は 2√2 です。</p>
-          <p>独立なペアとショットを仮定して SE² = Σ(1−E²)/(N−1)。区間は S ± 1.96 SE の正規近似で、物理上限で切っていません。Δ は相手の条件だけを変えたときの出力0の割合の差の絶対値です。</p>
-          <p>測定設定を固定した計算です。物理的なベル実験は行っていません。</p></details>
+          <p>各設定のショットが独立と仮定し、標準誤差を SE² ≈ Σ(1−E²)/N で見積もりました。区間は S ± 1.96 SE の正規近似です。Δ は相手の条件だけを変えたときの出力0の割合の差の絶対値です。</p>
+          <p>同じ装置で測る向きを固定し、設定ごとに回路を実行しました。離れた場所で測定条件を毎回ランダムに選ぶ厳密なベル実験とは条件が異なります。誤差には装置のドリフトなどの影響を含めていません。</p></details>
         </section>
       </section></div>`;
     document.body.append(dlg);
@@ -147,7 +155,7 @@
     el('draw').onclick=draw;
   }
   function page(s){
-    put('source',s==='bell'?'CHSHゲーム ／ シミュレーション':Q.info.source+' ／ 本戦 '+Q.info.qubits+'量子ビット');
+    put('source',s==='bell'?'CHSHゲーム ／ 実機と比較用データ':Q.info.source+' ／ 本戦 '+Q.info.qubits+'量子ビット');
     dlg.querySelectorAll('[data-page]').forEach(b=>{
       const on=b.dataset.page===s;
       pressed(b,on);el(b.dataset.page).hidden=!on;
@@ -172,12 +180,8 @@
       '<span aria-hidden="true">∞</span><div>相手の手<strong>'+(peek?'？':label(r.hand))+'</strong>'+bits(r.a,!peek)+'</div></div>';
   }
   function nextSample(){
-    const n=Q.info.count;
-    let i=Math.floor(Math.random()*n);
-    if(sample&&Q.info.totals[sample.hand]<n){
-      while(Q.example(i).hand===sample.hand)i=(i+1)%n;
-    }
-    sample=Q.example(i);answered=false;practice();
+    // Sample independently with replacement, including repeated hands and missing hints.
+    sample=Q.example(Math.floor(Math.random()*Q.info.count));answered=false;practice();
   }
   function practice(mine){
     const r=sample;
@@ -185,7 +189,7 @@
     el('more').hidden=!answered;el('choices').hidden=answered;
     const win=(r.hand+2)%3;
     put('prompt',answered?
-      'あなたは'+hand(mine)+'。'+(win===mine?'正解！':mine===r.hand?'あいこ！':'惜しい！')+' '+hand(r.hand)+'には'+hand(win)+'で勝てます。':
+      comparison(r)+'。あなたは'+hand(mine)+'で'+(win===mine?'勝ち！':mine===r.hand?'あいこ！':'負け。')+' '+hand(r.hand)+'には'+hand(win)+'で勝てます。':
       r.twin===null?'隠し手は判定なし。今回は勘で選びましょう。':'相手に勝てる手はどれ？');
     put('math','隠し手　'+step(r.b,r.twin)+(answered?'　／　相手　'+step(r.a,r.hand):''));
   }
@@ -197,7 +201,7 @@
       '<div class="ql-stage">'+lanterns(r,false)+'<p><b>あなたは'+hand(r.mine)+'　／　'+result(r.result)+'</b><br>'+
       (r.result===1?hand(r.mine)+'は'+hand(r.hand)+'に勝つ手です。':hand(r.hand)+'には'+hand((r.hand+2)%3)+'で勝てます。')+
       '</p><small>隠し手　'+step(r.b,r.twin)+'<br>相手の手　'+step(r.a,r.hand)+'</small>'+
-      '<p class="ql-gold">'+(r.a===r.b?'左右の数字がすべて一致。３で割った余りも同じなので、同じ手になります。':r.hand===r.twin?'左右の数字は違いますが、３で割った余りが同じなので、同じ手です。':'このペアの隠し手と相手の手は一致しません。')+'</p></div>':
+      '<p class="ql-gold">'+comparison(r)+'。'+(r.twin===null?'この組は一致率の計算から除きます。':'')+'</p></div>':
       '<p class="ql-rule">一番終わると、ここで相手の手と隠し手を比べられます。</p>';
     el('games').innerHTML=r?table(['番','自分','相手','隠し手','勝敗'],history.map((g,i)=>row([i+1,hand(g.mine),hand(g.hand),hand(g.twin),result(g.result)])).join('')):'';
   }
@@ -223,13 +227,13 @@
     el('dot').setAttribute('cx',36+a*284/90);el('dot').setAttribute('cy',y(t.p));
   }
   function draw(){
-    const rows=B.results[series].rows;
-    el('shot').innerHTML=(series?[1,2]:[0]).map(j=>{
+    const t=B.results[series];
+    el('shot').innerHTML=runIndices(t).map(j=>{
       const run=runs[j];
       let u=Math.random()*run.shots;
       const [s,n]=Object.entries(run.counts).find(([,m])=>(u-=m)<0);
       return '<p>回路 '+(j+1)+'　<code>'+s+'</code>（'+run.shots+'回中'+n+'回出現）</p>'+
-        rows.filter(r=>r.run===j).map(r=>{
+        t.rows.filter(r=>r.run===j).map(r=>{
           const a=+s[r.offset],b=+s[r.offset+1],x=+r.xy[0],y=+r.xy[1];
           return '<div><span>'+color(x)+color(y)+'</span><code>'+a+b+'</code><span>'+notes[a]+'・'+notes[b]+'</span>'+hit((a^b)===x*y)+'</div>';
         }).join('');
@@ -237,19 +241,19 @@
   }
   function inspect(i){
     series=i;
-    put('resource',i?'古典混合の例　6量子ビットの回路を２つ使い、各回路で２設定ずつを計算しました。':'ベル状態　8量子ビットの１回路で、４設定をまとめて計算しました。');
+    put('resource',i?'blueqatのシミュレーターで6量子ビットの回路を2つ使い、各回路で2設定ずつを計算しました。':runs[0].machine+' で2量子ビットの回路を4つ使い、各回路で1設定ずつ測定しました。');
     dlg.querySelectorAll('[data-test]').forEach(b=>pressed(b,+b.dataset.test===i));
     const t=B.results[i];
     put('stat',t.wins+' / '+t.N+' 勝　　S = '+fix(t.S)+' ± '+fix(t.se)+'（標準誤差）');
     el('table').innerHTML=table(['色','00','01','10','11','E','勝'],t.rows.map((r,k)=>row([color(k>>1)+color(k&1),...r.counts.map((n,j)=>((j===0||j===3)!==(k===3))?'<b class="ql-blue">'+n+'</b>':n),fix(r.corr),r.wins])).join(''));
-    put('fluct',i?'補助ビットの結果を問わず集計すると、青で始まる2行では相関 E がほぼ0になります。これは古典混合の一例で、最適な古典戦略とは異なります。':'標本の S は量子論の上限 2√2 ≈ 2.828 より約 '+((t.S-Math.sqrt(8))/t.se).toFixed(2)+' 標準誤差だけ高く、有限回の測定で起こるゆらぎの範囲内です。');
+    put('fluct',i?'補助ビットの結果を問わず集計すると、青で始まる2行では相関 E がほぼ0になります。これは古典混合の一例で、最適な古典戦略とは異なります。':'今回の実機の勝率は '+pct(t.p)+'。古典的な作戦の平均勝率の上限75%を超えました。本戦の隠し手の一致率とは別の指標です。');
     put('se','S の近似95%区間 ['+fix(t.S-1.96*t.se)+', '+fix(t.S+1.96*t.se)+']　／　最大 Δ = '+fix(t.ns));
-    el('circuit').innerHTML='<p>各組の先頭 A に H、A から B に CX。'+(i?'さらに A から補助 C に CX をかけ、C の値にかかわらず AB を集計します。':'各設定につき1組、計4組を1回路に並べます。')+' A は 0° または 90°、B は +45° または −45° で Y 軸の逆回転後に Z 測定します。ビット列は左から q0, q1, … の順です。</p>'+
-      (i?[1,2]:[0]).map(j=>{
+    el('circuit').innerHTML='<p>各組の先頭 A に H、A から B に CX。'+(i?'さらに A から補助 C に CX をかけ、C の値にかかわらず AB を集計します。':'回路ごとにベルペアを1組作ります。')+' A は 0° または 90°、B は +45° または −45° で Y 軸の逆回転後に Z 測定します。ビット列は左から q0, q1, … の順です。</p>'+
+      runIndices(t).map(j=>{
         const r=runs[j],desc=t.rows.filter(v=>v.run===j).map(v=>v.xy+' → q'+v.offset+', q'+(v.offset+1)).join(' ／ ');
-        return '<p><b>回路 '+(j+1)+'</b>　'+r.request.n_qubits+'量子ビット　'+date(r.executed_at)+'<br><code>'+esc(r.run_id)+'</code><br>'+desc+'</p>'+
-          '<p><a href="https://mcp.blueqat.app/runs/'+encodeURIComponent(r.run_id)+'" target="_blank" rel="noopener noreferrer">blueqatで回路 '+(j+1)+' の実行IDと日時を確認 ↗</a></p>'+
-          '<a download="Bell-'+(j+1)+'.qasm" href="'+uri('text/plain',B.qasm(r))+'">回路 '+(j+1)+' の OpenQASM 2</a>';
+        return '<div class="ql-run"><b>回路 '+(j+1)+'</b>　'+r.request.n_qubits+'量子ビット　'+desc+'<br><small>'+date(r.executed_at)+'</small><br><code>'+esc(r.run_id)+'</code>'+
+          '<div class="ql-buttons">'+proof(r.run_id,'回路 '+(j+1))+
+          '<a download="Bell-'+(j+1)+'.qasm" href="'+uri('text/plain',B.qasm(r))+'">回路 '+(j+1)+' の OpenQASM 2</a></div></div>';
       }).join('');
     draw();
   }
